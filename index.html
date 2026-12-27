@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja" data-en="/"><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>一閃　源蔵旅日記</title><meta name="description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:type" content="website"><meta property="og:site_name" content="一閃　源蔵旅日記"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="一閃　源蔵旅日記"><meta property="og:description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:url" content="https://issen.kailab.co.jp/"><meta property="og:image" content="https://issen.kailab.co.jp/shoukai_iai.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://issen.kailab.co.jp/"><link rel="alternate" hreflang="ja" href="https://issen.kailab.co.jp/"><link rel="alternate" hreflang="en" href="https://issen.kailab.co.jp/en/"><link rel="alternate" hreflang="x-default" href="https://issen.kailab.co.jp/en/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"一閃　源蔵旅日記","alternateName":"Genzo the Hungry Swordsman","url":"https://issen.kailab.co.jp/","image":"https://issen.kailab.co.jp/shoukai_iai.jpg","description":"触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。","inLanguage":["ja","en"],"gamePlatform":"Web browser","author":{"@type":"Organization","name":"KAI Lab","url":"https://kailab.co.jp/"}}</script><script id="gengo_hajime">/* 開いた人の言葉で始める。?lang=en か ?lang=ja が先、次に前に選んだ方、次に端末の言葉。#go= は、前の住所で選んだ言葉（78_hikkoshi.js）。英語の時にホーム画面へ置いた人が、後で日本語を選んだ時は、日本語の頁へ */(function(h,l,q,s,g){q=/[?&]lang=(en|ja)\b/.exec(l.search);try{s=localStorage.getItem('issen.lang');if(s!=='en'&&s!=='ja'&&(g=/[#&]go=(en|ja)\b/.exec(l.hash)))localStorage.setItem('issen.lang',s=g[1])}catch(e){}if(s==='ja'&&!q&&h.lang==='en'&&h.dataset.en&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)return l.replace(h.dataset.en+l.search+l.hash);if(s!=='en'&&s!=='ja')s=/bot|crawl|spider|preview/i.test(navigator.userAgent)||/^ja/i.test(navigator.language||'ja')?'ja':'en';s=q?q[1]:h.lang==='en'?'en':s;if(s==='en'){if(h.lang!=='en'&&h.dataset.en)try{history.replaceState(null,'',h.dataset.en+'en/'+l.search+l.hash)}catch(e){}h.lang='en';document.title="Genzo the Hungry Swordsman"}else h.lang='ja'})(document.documentElement,location)</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="sozai/shirushi180.png"><link rel="icon" href="sozai/shirushi192.png"><meta name="author" content="KAI Lab"><meta name="theme-color" content="#10151c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="源蔵旅日記">
 <style>
-@font-face{font-family:f;src:url(ji/fude.woff2?rev=400e3d4a);font-display:swap}
-@font-face{font-family:h;src:url(ji/honbun.woff2?rev=850154c2);font-display:swap}
+@font-face{font-family:f;src:url(ji/fude.woff2?rev=d417d61d);font-display:swap}
+@font-face{font-family:h;src:url(ji/honbun.woff2?rev=c7da97bb);font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;display:grid;place-items:center;background:#10151c url(sozai/nuno.webp);height:100dvh;color:#261c17;font:16px h,serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -527,6 +527,8 @@ const eigoJi={
   '進む':`Go On`,
   '{0} 秒に挑む':`Beat {0} Seconds`,
   '何秒で斬れるか試す':`How fast are you?`,
+  '何人斬れるか試す':`How many can you cut?`,
+  '赤い「！」をなぞって斬る':`Tap or swipe the red marks`,
   'つづきから　{0}':`Continue: {0}`,
   '旅を始める':`New Journey`,
   '試し斬り':`Training`,
@@ -4274,10 +4276,11 @@ function story(s,fn){
 let trial='',turntable=null,iaiSaki=false
 function title(){
  p=null;trial=motsu='';recalling=false;turntable=null;en=[];queue=[];boss=null;practice=side=false;go('title')
- let a=paper('');a.id='menu';warmFor(db.run?.i??(iaiKara||EN?6:0))
+ let a=paper('');a.id='menu';warmFor(hateKara?0:db.run?.i??(iaiKara||EN?6:0))
  // 英語で開いた人は、開いてすぐの一瞬で決める。旅がまだなら、居合の案内から来た人と同じ並びにする
- iaiSaki=iaiKara||EN&&!db.run
- if(iaiSaki)nav(a,[[iaiIdomu?L`${sec(iaiIdomu/1000)} 秒に挑む`:'何秒で斬れるか試す',()=>spar('iai'),'main']])
+ iaiSaki=iaiKara||hateKara||EN&&!db.run
+ if(hateKara)nav(a,[['何人斬れるか試す',()=>spar('hate'),'main']])
+ else if(iaiSaki)nav(a,[[iaiIdomu?L`${sec(iaiIdomu/1000)} 秒に挑む`:'何秒で斬れるか試す',()=>spar('iai'),'main']])
  if(db.run)nav(a,[[L`つづきから　${chapter(db.run.i)}`,resume,iaiSaki?'':'main']])
  nav(a,[['旅を始める',()=>choose('hon'),db.run||iaiSaki?'':'main'],['試し斬り',tryIt]],true).classList.add('first')
  nav(a,[['居合の対戦',taisen],['全国の順位',()=>ranking('dan',title)]],true)
@@ -4292,6 +4295,8 @@ function title(){
 // 居合の案内から来た人には、題の一番上に居合の稽古を出す
 let iaiBest=Infinity
 const iaiKara=/[?&]iai\b/.test(location.search)
+// ?hate で来た人には、同じ所に果てなし斬りを出す
+const hateKara=/[?&]hate(?![\w-])/.test(location.search)
 // 人が見せた秒（?iai=167）。終わった後に並べるだけで、勝負の中身は何も変えない
 const iaiIdomu=+(/[?&]iai=([1-4]\d\d)(?!\d)/.exec(location.search)?.[1]||0)
 function tryIt(){
@@ -4309,6 +4314,7 @@ function spar(path,from=0){
  if(path==='iai'){focus();if(iaiBest===Infinity){wait=max(wait,2.8);effect('say',M,H*.62,2,{text:'「一閃」の字が出たら、触る'})}}
  else if(path==='duel')fight()
  else road()
+ if(path==='hate'&&hateKara&&!db.hate)effect('say',M,H*.79,2.6,{text:'赤い「！」をなぞって斬る'})
 }
 // 果てなし斬り。五十人ごとに場所と剣が替わり、百人ごとに傷が一つ治る。
 const hateMichi=[0,1,2,4,5,6,7,8,9,10,11,12,14,15]
