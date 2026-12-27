@@ -1134,6 +1134,7 @@ function annai(back){
  }]])
 }
 const $=s=>document.querySelector(s),cv=$('canvas'),g=cv.getContext('2d'),ui=$('#ui'),W=390,M=195,pi=Math.PI,{sin,cos,min,max,hypot,abs}=Math
+let kataruAt=-9 // 話す人の口を、紙が出た時から動かす
 let safeTop=0,safeBottom=0,H=844,D=1,t=0,T=0,state='title',paused=false,freeze=0,last=0,hand=null,p,practice=false,side=false,enc,spot,fx=[],en=[],queue=[],boss=null,stage=0,next=0,wait=0,result,seen=0,total=0,kills=0,chain=0,swing=-1,swingAt=-9,flash=0,shake=0,cutAt=-9,wind
 const rnd=(a=0,b=1)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(rnd(0,a.length))],cl=(x,a=0,b=1)=>max(a,min(b,x)),mix=(a,b,f)=>a+(b-a)*f,ease=f=>1-(1-cl(f))**3,sec=x=>x.toFixed(3),parts=s=>s.split('|'),chapter=i=>EN?i?'Chapter '+i:'Prologue':i?'第'+kan[i]+'章':'序章'
 let db={opt:{story:true,help:true,soft:false,sound:true,vibe:true},known:{},book:{},records:[],stamps:{},unlocked:0}
@@ -1208,7 +1209,7 @@ function rgb(s){
  let n=parseInt(s.replace('#',''),16),v=[(n>>16)/255,((n>>8)&255)/255,(n&255)/255]
  colorMap.set(s,v);return v
 }
-const Cloth=0,Plate=1,Gilt=2,Light=3,Grain=4,Steel=5,Silk=6
+const Cloth=0,Plate=1,Gilt=2,Light=3,Grain=4,Steel=5,Silk=6,Tsuka=8,Yaiba=9,Kanagu=10,Urushi=11 // 8〜11 は刀だけ。刀の座標（y が柄から切っ先）で、筆の線と色むらを描く
 let cache=new Map(),list=[],buffer=[],xf=I,meshOrder=0
 function trim(){
  let sum=0
@@ -1346,6 +1347,7 @@ const fragmentSource=
 'precision highp float;\n'+
 'varying vec3 n, base, q, localP; varying float mat;\n'+
 'uniform vec3 sun,haze,rim; uniform float mist,flash,fade,tm;\n'+
+'float hash(vec2 p);float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}\n'+
 'float hash(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}\n'+
 'void main(){\n'+
 ' vec3 N=normalize(n); vec3 V=normalize(-q); if(dot(N,V)<0.)N=-N;\n'+
@@ -1364,7 +1366,33 @@ const fragmentSource=
 ' else if(mat<4.5){float fiber=sin(s.x*740.+s.z*138.+sin(s.y*7.)*4.);color*=.94+.089*fiber+.095*speck;spec=.18*pow(sh,13.);}\n'+
 ' else if(mat<5.5){color*=.72+.36*smoothstep(-.06,.06,N.y);spec=.24+.4*edge+.55*pow(sh,13.);specColor=vec3(.75,.91,1.);}\n'+
 ' else if(mat<6.5){spec=.19*pow(sh,5.);color*=.97+.036*sin(s.x*286.);}\n'+
-' else{color=base*(.641+.33*max(0.,lam)+.125*smoothstep(-.09,.15,lam))*vec3(1.,.994,.962)+vec3(.032,.016,.033);spec=.043*pow(sh,16.);rimK=.31;}\n'+
+' else if(mat<7.5){color=base*(.641+.33*max(0.,lam)+.125*smoothstep(-.09,.15,lam))*vec3(1.,.994,.962)+vec3(.032,.016,.033);spec=.043*pow(sh,16.);rimK=.31;}\n'+
+' else{float k=clamp(1.4+q.z*.3,0.,1.),y=s.y,r=length(s.xz),a=atan(s.x,s.z),m=vn(vec2(s.x*70.+s.z*55.,y*42.))*.62+vn(vec2(s.x*190.-s.z*160.,y*130.))*.38;vec3 ink=vec3(.055,.042,.065),c=base;rimK=.45;\n'+
+// 柄：鮫皮の菱目と、糸の巻き
+'  if(mat<8.5){float x=abs(s.x)/.031,w=abs(fract((y+.301)/.0525)-.5),v=x/.66+w/.35-1.,b=length(fract(vec2(s.x,y)*240.)-.5);\n'+
+'   vec3 same=vec3(.80,.72,.56)*(.62+.5*m)*(1.-.35*k*smoothstep(.22,.5,b)),ito=mix(base,vec3(dot(base,vec3(.33))),.22)*(.34+.52*m)*(1.-.42*k*smoothstep(.1,.9,sin((x/.66+w/.35)*21.)));\n'+
+'   ito*=.55+.45*smoothstep(.0,.5,v);ito=mix(ito,ink,.75*(1.-smoothstep(.02,.055,w))*smoothstep(.6,.72,x));ito=mix(ito,ink,.6*(1.-smoothstep(.02,.09,abs(s.x/.031*(step(.5,fract((y+.301)/.105))*2.-1.)-(w-.42)*3.2)))*smoothstep(.33,.37,w));ito=mix(ito,ito*1.45+.03,k*.5*smoothstep(.55,.95,vn(vec2(s.x*420.,y*60.))));\n'+
+'   c=mix(same,ito,smoothstep(-.03,.05,v));c=mix(ink,c,1.-.85*(1.-smoothstep(.0,.13,abs(v)))*(.4+.6*k));spec=.07*pow(sh,9.);}\n'+
+// 刃：刃文、地肌、しのぎ、樋、擦り傷
+'  else if(mat<9.5){float e=(y-.173)/1.12,d=(s.x-.078*e*e)/(.042*(1.-.18*e)),j=vn(vec2(d*6.,y*17.))*.6+vn(vec2(d*17.,y*70.))*.4,hm=-.37+.10*sin(y*83.+2.*sin(y*21.))+.06*sin(y*193.)*m;\n'+
+'   vec3 ji=mix(vec3(.34,.40,.47),base,.6)*(.55+.72*j),ha=mix(vec3(.95,.95,.92),base,.2)*(.80+.28*j);\n'+
+'   c=mix(ha,ji,smoothstep(hm-.05,hm+.10,d));c+=k*.22*(1.-smoothstep(0.,.08,abs(d-hm-.03)));\n'+
+'   c=mix(c,vec3(.15,.19,.27)*(.6+.8*j),smoothstep(.20,.24,d));\n'+
+'   float hi=smoothstep(.44,.49,d)*(1.-smoothstep(.70,.75,d))*smoothstep(.02,.03,e)*(1.-smoothstep(.70,.72,e));c=mix(c,vec3(.045,.05,.085),hi*.8);c+=k*.20*hi*(1.-smoothstep(.0,.07,abs(d-.52)));\n'+
+'   c=mix(c,ink,.8*(1.-smoothstep(.015,.06,abs(d-.225))));c+=.24*(1.-smoothstep(.0,.05,abs(d-.12)));\n'+
+'   c=mix(c,ink,.5*k*(1.-smoothstep(.002,.006,abs(e-.915-d*.012)))*step(d,.2));c+=k*.13*smoothstep(.80,.90,vn(vec2(d*3.+y*33.,y*4.-d*1.4)));\n'+
+'   c=mix(c,c*vec3(.62,.60,.62),k*.6*smoothstep(.62,.86,vn(vec2(d*2.6+4.,y*9.))));\n'+
+'   c*=.80+.42*smoothstep(.34,.06,abs(fract(y*.62+N.x*1.1+N.y*.5)-.5));spec=.14*edge+.30*pow(sh,13.);specColor=vec3(.8,.92,1.);}\n'+
+// 金具：鍔は鉄に金の線彫り、縁と角は古びた金、はばきは銅
+'  else if(mat<10.5){vec3 kin=mix(vec3(.86,.62,.22),base,.35)*(.45+.8*m),tetsu=vec3(.175,.155,.17)*(.55+.95*m);float g=1.;\n'+
+'   if(y>.144&&r<.047){c=mix(kin,vec3(.62,.36,.18),.45);c*=1.-.35*k*smoothstep(.1,.8,sin((y+s.x*.5)*1500.));}\n'+
+'   else if(y>.11&&y<.15&&r<.0865){float p=.047+.026*sqrt(abs(cos(a*2.5))),z=min(abs(r-p),min(abs(r-.0805),abs(r-p*.80)+.0006));g=1.-smoothstep(.0011,.0024,z);c=mix(tetsu*mix(1.,1.7,step(r,p)*(1.-step(r,p*.80))),kin*1.25,g);c=mix(c,ink,.55*(1.-g)*(1.-smoothstep(.0024,.0052,z)));}\n'+
+'   else if(y<-.25)c=mix(tetsu,kin,smoothstep(.35,.45,abs(fract((y+.33)*24.)-.5)*2.));\n'+
+'   else c=mix(kin,ink,k*.42*smoothstep(.25,.85,sin((y*1.1+s.x*.7+s.z*.4)*620.+m*5.))*(1.-smoothstep(.0,.6,lam)));\n'+
+'   spec=(.10+.2*g)*pow(sh,9.)+.45*g*pow(sh,46.);specColor=vec3(1.,.84,.46);}\n'+
+// 鞘：漆のつやと擦れ
+'  else{float u=vn(vec2(a*3.1,y*5.)),z=vn(vec2(a*8.+y*3.,y*46.));c=base*(.62+.75*m)+vec3(.035,.05,.085)*smoothstep(.45,.75,u);c+=k*vec3(.16,.15,.17)*smoothstep(.80,.9,z)*step(.3,u);c=mix(c,ink,.5*smoothstep(.55,.2,facing));spec=.34*pow(sh,22.)+.18*pow(sh,5.)*smoothstep(.4,.7,u);specColor=vec3(.82,.88,1.);}\n'+
+'  color=c*(.42+.66*l)*vec3(1.04,1.,.965)+bounce*.45;}\n'+
 ' color+=spec*specColor+rimK*(edge*.65*vec3(1.,.59,.22)*edgeLight+edge*vec3(.044,.085,.15));\n'+
 ' color+=vec3((h-.5)*.021);float f=clamp((-q.z-3.5)*mist,0.,.82);color=mix(color,haze,f);\n'+
 ' color=mix(color,vec3(1.,.93,.73),flash);\n'+
@@ -1470,7 +1498,7 @@ function paintCPU(){
    let d=1/Math.sqrt(dx*dx+dy*dy+dz*dz+.000000001)
    if(dz*z0-dx*s0-dy*t0<0)d=-d
    dx*=d;dy*=d;dz*=d
-   let k=p[i+9],diff=dx*rx+dy*ry+dz*rz,a0=max(diff,0),high=max(0,(diff+dz)*.559)
+   let k0=p[i+9],k=k0<8?k0:k0===8?0:k0===9?5:k0===10?2:1,diff=dx*rx+dy*ry+dz*rz,a0=max(diff,0),high=max(0,(diff+dz)*.559)
    let light=k===3?1.21:k===7?.68+.393*a0:.38+.28*cl((diff+.19)*3.47)+.44*a0
    let metal=k===5||k===2,sp=k===3?15:(metal?61:23)*high**(metal?8:16)+max(0,-dy)*(k===5?31:7)
    sp+=metal?23:0
@@ -2062,24 +2090,30 @@ function skirt(s){
  }
  if(straw)for(let i=0;i<17;i++)inFrame(axes(O,(i-8)*.353),()=>tube([0,-.043,.161],[0,-.32-.05*sin(i*5),.297],.026,.004,i%2?'cc8a4a':'f0c478',Grain,5))
 }
-function blade(type,s){
+// 体に合わせた刀の大きさ [太さ, 長さ]。背たけ175cmの人で、刃渡り72cm・柄29cm・全長105cmほど。
+// 形そのものは大きく作ってある（刃渡り1.12＝110cm）ので、人が持つ時はこれを掛ける。
+const sunpou=type=>type==='bokutou'?[.66,.72]:/^sw/.test(type)?[.58,.66]:[1,1]
+function blade(type,s,e=-.301){
  let wood=type==='bokutou',sweep=type==='broom',broad=type==='cleaver',fire=type==='fire',staff=wood||sweep
  let metal=wood?'bd7639':sweep?'e4be65':s.edge
  let silk=wood?'612f21':type==='sw3'?'6c488d':type==='sw4'?'bc2a20':type==='sw6'?'127e87':s.accent
- loft([[-.322,.022],[-.29,.027],[.139,.028],[.176,.02]],staff?'a55b2c':'161826',staff?Grain:Plate,9)
- for(let j=0;j<11;j++){
+ // 柄。巻きのふくらみは形で、菱目と糸は塗りで出す。
+ if(staff)loft([[-.322,.022],[-.29,.027],[.139,.028],[.176,.02]],'a55b2c',Grain,9)
+ else{const n=Math.round((.119-e)/.02625),u=(.119-e)/n,r=[[e,.0285]];for(let j=0;j<n;j++)r.push([e+u*(j+.5),j%2?.0335:.0305]);r.push([.119,.0285]);loft(r,silk,Tsuka,14,.6);loft([[e-.034,.014],[e-.029,.027],[e-.005,.034],[e+.004,.033]],metal,Kanagu,14)}
+ if(staff)for(let j=0;j<11;j++){
   let y=-.283+.036*j
   inFrame(axes([0,y,0],0,0,.24),()=>ring(0,.029,.029,.014,silk,Silk,9))
   if(!wood)inFrame(axes([0,y,0],0,0,-.26),()=>ring(0,.03,.03,.012,silk,Silk,9))
  }
- ring(-.304,.032,.032,.034,metal,Gilt,9)
+ if(staff)ring(-.304,.032,.032,.034,metal,Gilt,9)
  if(sweep){
   tube([0,.117,0],[0,1.03,0],.024,.017,'c08033',Grain,9)
   for(let i=-12;i<=12;i++)path([[0,.91,0],[i*.006,1.081,.018*sin(i*4)],[i*.015,1.438+.036*cos(i*17),.04*cos(i*4)]],[.008,.017,.009],i%3?'edbd68':'c78239',Grain,5)
   for(let j of [0,1,2])block([0,1+j*.045,0],.115+j*.039,.024,.084,'713220',Silk)
   return
  }
- loft([[.098,.033],[.121,.045],[.129,.091],[.141,.095],[.151,.035],[.206,.031]],(i,j)=>j===2?metal:wood?'7b3b24':'3b2821',wood?Grain:Gilt,14)
+ if(wood)loft([[.098,.033],[.121,.045],[.129,.091],[.141,.095],[.151,.035],[.206,.031]],(i,j)=>j===2?metal:'7b3b24',Grain,14)
+ else loft([[.112,.036],[.122,.04],[.1235,.090],[.127,.0955],[.137,.0955],[.1405,.090],[.142,.044],[.143,.036],[.208,.031]],metal,Kanagu,30,.15)
  if(wood){loft([[.147,.038,.031],[.79,.036,.028,.004,.026],[1.063,.032,.025,0,.057],[1.114,.016,.017,0,.072]],(i)=>i%4?'c37a41':'824419',Grain,10,.62);return}
  let trail=type==='sw3'?'a88bff':type==='sw4'||fire?'ff401c':type==='sw5'?'ffd055':type==='sw6'?'36f6fc':silver
  let w=broad?.114:.042
@@ -2087,12 +2121,12 @@ function blade(type,s){
  for(let i=0;i<8;i++){
   let a=i/8,b=a+.125,point=(t,d,z)=>[curve(t)+w*d*(broad?.69+t*.66:1-.18*t)*(t===1?.01:1),.173+t*(broad?.986:1.12),z*(t===1?.01:.013)]
   for(let d of [-1,1]){
-   quad(point(a,-1,0),point(b,-1,0),point(b,.21,d),point(a,.21,d),fire?'fc962e':trail,Steel)
-   quad(point(a,.21,d),point(b,.21,d),point(b,1,0),point(a,1,0),broad?'252136':'334358',Plate)
-   quad(point(a,-1.09,0),point(b,-1.09,0),point(b,-.89,d*.24),point(a,-.89,d*.24),ivory,Light)
+   quad(point(a,-1,0),point(b,-1,0),point(b,.21,d),point(a,.21,d),fire?'fc962e':trail,broad?Steel:Yaiba)
+   quad(point(a,.21,d),point(b,.21,d),point(b,1,0),point(a,1,0),broad?'252136':trail,broad?Plate:Yaiba)
+   quad(point(a,-1.09,0),point(b,-1.09,0),point(b,-.89,d*.24),point(a,-.89,d*.24),ivory,broad?Light:Yaiba)
   }
  }
- if(type!=='sw2')for(let d of [-1,1])path([[0,.113,0],[d*.084,.156,0],[d*.126,.214,0],[d*.143,.291,0]],[.031,.026,.015,.001],metal,Gilt)
+ if(type!=='sw2')for(let d of [-1,1])path([[0,.113,0],[d*.084,.156,0],[d*.126,.214,0],[d*.143,.291,0]],[.031,.026,.015,.001],metal,Kanagu)
 }
 
 
@@ -2444,7 +2478,7 @@ function humanRig(a,s){
   let type=s.straw?'bokutou':e.kind==='balza'?'fire':s.bandit||s.demon?'cleaver':'sw2'
   if(s.human)type=e.kind==='senpai'?'bokutou':e.kind==='hero'?'sw3':s.old?'broom':'sw2'
   type=a.tool||s.ken||type
-  show('blade'+type,frame(grip,axis,abs(axis[2])>.92?up:front),()=>blade(type,s))
+  const [hu,na]=sunpou(type);a.tip=mad(a.palm,a.edge,S*1.24*na);show('blade'+type,frame(grip,axis,a.mune||(abs(axis[2])>.92?up:front),hu,na),()=>blade(type,s))
  }
  // 長い鉢巻きと背の布。根元から先へ位相を遅らせてなびかせる。
  if(e.kind==='senpai'||e.kind==='boy'||s.kao&&s.kind==='senpai'&&!s.human)return
@@ -2954,11 +2988,11 @@ function dragon(a,s,Rig){
 // 描き込んだ立体の体。katachi/ から大将ごとに読み、今の動きの関節に合わせて曲げる。
 // 骨：0腰 1胸 2頭／左から順に 3上腕 4前腕 5手 6もも 7すね 8足／右は 9〜14。
 const Nikutai=(()=>{
-const NA={"narazu":"b91851e9"},hon={},dame={},N0=15
+const NA={"genzo_wakai":"dbede3df","narazu":"b91851e9"},hon={},dame={},N0=15
 let prog,progK,rows=new Float32Array(N0*12)
 // 表情の絵の並び（katachi を作る kao.py と同じ順）
 const HYOU={niramu:0,sakebu:1,itai:2,odoroku:3,matataku:4,hanasu:5,niyari:6,munen:7}
-const VS='attribute vec4 pa; attribute vec2 uv; attribute vec3 nor; attribute vec4 bi,bw; attribute vec2 fa,fb;\n'+
+const VS='attribute vec4 pa; attribute vec2 uv; attribute vec3 nor; attribute vec4 bi,bw; attribute vec2 fa; attribute vec3 fb;\n'+
 'uniform vec4 B[45]; uniform float R; uniform vec3 eye,rim; uniform vec4 projection; uniform vec3 ago;\n'+
 'varying vec2 t; varying vec3 q,a,b,c,fq; varying float ao;\n'+
 'void main(){\n'+
@@ -2970,7 +3004,7 @@ const VS='attribute vec4 pa; attribute vec2 uv; attribute vec3 nor; attribute ve
 ' vec3 P=vec3(dot(x,p),dot(y,p),dot(z,p))-eye; float d=-P.z;\n'+
 ' gl_Position=vec4(P.xy*projection.xy+d*projection.zw,1.003*d-.094,d);\n'+
 ' t=uv;q=P;a=x.xyz;b=y.xyz;c=z.xyz;ao=pa.w;\n'+
-' if(rim.z>0.){vec3 n=normalize(vec3(dot(a,nor),dot(b,nor),dot(c,nor)));vec2 w=n.xy/max(.18,length(n.xy));gl_Position.xy+=w*rim.xy*clamp(rim.z/d,.55,1.)*d;gl_Position.z=(1.003-.094/(d+.03+.012*d))*d;}\n'+
+' if(rim.z>0.){vec3 n=normalize(vec3(dot(a,nor),dot(b,nor),dot(c,nor))+vec3(0.,0.,1e-5));vec2 w=n.xy/max(.18,length(n.xy));gl_Position.xy+=w*rim.xy*clamp(rim.z/d,.55,1.)*d*(1.-fb.z);gl_Position.z=(1.003-.094/(d+.03+.012*d))*d;}\n'+
 '}'
 const FS='precision highp float;\n'+
 'varying vec2 t; varying vec3 q,a,b,c,fq; varying float ao;\n'+
@@ -3020,7 +3054,7 @@ function ireru(kind,J,ten,iro,muki,me,ks){
  h.P={};if(!J.ken)for(const n of ['koshi','mune','kubi','kata','hiji','te','momo','hiza','ashi','me'])h.P[n]=v(n)
  const yomu=d=>{const i=new Image;i.src='data:image/webp;base64,'+d;return i}
  h.e=[iro,muki,...ks||[]].map(yomu);h.me=(me||[]).map(yomu)
- Promise.all([...h.e,...h.me].map(i=>i.decode())).then(()=>{h.ok=true;lastView=-1}).catch(()=>{if((dame[kind]=(dame[kind]||0)+1)>3){delete NA[kind];delete hon[kind]}else setTimeout(()=>{delete hon[kind]},3000)})
+ Promise.all([...h.e,...h.me].map(i=>i.decode())).then(function tateru(){if(NIRAMI.includes(state)&&!paused)return void setTimeout(tateru,100);h.ok=true;lastView=-1}).catch(()=>{if((dame[kind]=(dame[kind]||0)+1)>3){delete NA[kind];delete hon[kind]}else setTimeout(()=>{delete hon[kind]},3000)})
  hon[kind]=h
 }
 window.Niku={ireru}
@@ -3075,16 +3109,28 @@ function hyoujou(a,h){
  if(dt<0||dt>.2){k.hajime=T;k.mabataki=0;k.me=[0,0,1];k.ku=[0,0,1];k.aku=0;k.tojiru=T+2+.5*yure(T);k.kuzure=k.warau=k.hoe=k.hagi=0;k.ikari=false}
  k.at=T
  if(k.ba!==state){k.ba=state;k.hajime=T}
- const kara=T-k.hajime
+ const kara=T-max(k.hajime,kataruAt)
  let me='niramu',ku='niramu',sp=8,aku=0,shizuka=false
- const hanasi=state==='meet'&&opt.story||state==='story'||state==='ending'
- const pakupaku=v=>{const q=floor(v*8.5);return yure(q)<.36?'niramu':yure(q+9)<.24?'sakebu':'hanasu'}
+ const ore=e.kind==='genzo_wakai',hanasi=state==='meet'&&opt.story||state==='story'||state==='ending'
+ const pakupaku=v=>{const q=floor(v*8.5);return yure(q)<.36?'niramu':!ore&&yure(q+9)<.24?'sakebu':'hanasu'}
  if(e.make&&(state==='win'||state==='t_owari')){
   // すれ違うまで叫び、斬られた事に気づき、膝をつく。
   if(t<.40){me=ku='sakebu';sp=16;aku=1}
   else if(t<1.02){me=ku='odoroku';sp=13;aku=.35+.07*sin(T*37)}
   else if(t<1.72){me=ku='itai';sp=12}
   else{me=t>2.5&&(t-2.5)%2.6<1.5?'matataku':'munen';ku='munen';sp=4}
+ }else if(e.katsu){
+  // 源蔵が斬り抜ける：叫んで斬り、静かに納め、それから笑う。旅の終わりには、目を閉じて礼をする。
+  if(t<.40){me=ku='sakebu';sp=16;aku=1}
+  else if(t<1.3){me=ku='niramu';sp=10}
+  else if(eNo()<9){me=ku='niyari';sp=5;shizuka=true}
+  else{me=t<2.7?'matataku':'niramu';ku='niramu';sp=5;shizuka=t>3}
+ }else if(ore&&state==='win'){
+  // 勝った顔。若いうちは得意げに、頭を下げる年ごろは目を閉じて。
+  const n=eNo();shizuka=true
+  if(n>=5&&n<9){me=t%4.6<2.2?'matataku':'niramu';ku='niramu';sp=5}
+  else if(n<5&&kara>.5&&kara<1.5){me='niyari';ku=pakupaku(T);aku=ku==='niramu'?0:.4;sp=15}
+  else{me=ku='niyari';sp=6}
  }else if(state==='miss'||state==='down'||state==='t_owari'){
   // こちらを斬り伏せた時：吼えて振り下ろし、笑う。
   if(t<.5){me=ku='sakebu';sp=16;aku=1}else{me=ku='niyari';sp=6;shizuka=true}
@@ -3112,7 +3158,7 @@ function hyoujou(a,h){
  else{
   // 会って話す時。口を動かし、言い終えたら笑って待つ。
   shizuka=true
-  if(hanasi&&kara>.18&&kara<1.75){ku=pakupaku(T);aku=ku==='niramu'?0:.4;sp=15;me=kara>.9&&kara<1.4?'hanasu':'niramu'}
+  if(hanasi&&kara>.18&&kara<1.75){ku=pakupaku(T);aku=ku==='niramu'?0:.4;sp=15;me=kara>.9&&kara<1.4?'hanasu':ore?'niyari':'niramu'}
   else{const q=kara-1.75,v=q%5.2;if(v>=0&&v<2.5){me=ku='niyari';sp=5}else if(hanasi&&v>3.5&&v<4.6){me='hanasu';ku=pakupaku(T);aku=ku==='niramu'?0:.3;sp=15}}
  }
  // まばたき
@@ -3135,7 +3181,7 @@ function rig(a,s,h){
  const pel=axes(center,stepF*pace*.25+f*.12*d,.05*pace,.05*stepF*pace),kubi=pt(upper,sub(P.kubi,P.koshi)),head=[a.head[0],a.head[1],a.head[2],kubi]
  // 顔と首：叫ぶ時はあごを上げて震わせ、痛む時は首をすくめる。
  const kao=h.J.fk?hyoujou(a,h):null
- if(kao){const v=kao.aku,i=a.hit>.1?a.hit:0;const m=at([head[0],head[1],head[2],O],O,.05*sin(T*1.3)*(1-v)+.05*v*sin(T*47)*(opt.soft?0:1),-.12*v+.05*sin(T*2.1)*(1-v)-.16*i-(e.make?.34*(a.kneel||0):0),.035*sin(T*.9)+.12*i*d);head[0]=m[0];head[1]=m[1];head[2]=m[2]}
+ if(kao){const v=kao.aku,i=a.hit>.1?a.hit:0;const m=at([head[0],head[1],head[2],O],O,.05*sin(T*1.3)*(1-v)+.05*v*sin(T*47)*(opt.soft?0:1),-.12*v-(h.J.ue||0)*(1-(a.kneel||0))+.05*sin(T*2.1)*(1-v)-.16*i-(e.make?.34*(a.kneel||0):0),.035*sin(T*.9)+.12*i*d);head[0]=m[0];head[1]=m[1];head[2]=m[2]}
  const iki=kao?.016*sin(T*3.4)+.02*kao.aku:0
  utsu(0,G(pel),I0(P.koshi));utsu(1,G([mul(upper[0],1+iki*.7),upper[1],mul(upper[2],1+iki*1.6),upper[3]]),I0(P.koshi));utsu(2,G(head),I0(P.kubi))
  a.gaze={m:G(head),eye:pt(G(head),sub(P.me,P.kubi)),span:h.J.mehaba*h.J.se*S}
@@ -3178,10 +3224,28 @@ function rig(a,s,h){
   let type=s.straw?'bokutou':e.kind==='balza'?'fire':s.bandit||s.demon?'cleaver':'sw2'
   if(s.human)type=e.kind==='senpai'?'bokutou':e.kind==='hero'?'sw3':s.old?'broom':'sw2'
   type=a.tool||s.ken||type
-  const m=G(frame(grip,axis,abs(axis[2])>.92?up:front)),k=!a.tool&&hon[e.kind+'_ken']
+  const k=!a.tool&&hon[e.kind+'_ken'],[hu,na]=k&&k.ok?[1,1]:sunpou(type),m=G(frame(grip,axis,a.mune||(abs(axis[2])>.92?up:front),hu,na));a.tip=mad(a.palm,a.edge,S*1.24*na)
   if(k&&k.ok){oku(k);k.at=++meshOrder;utsu(0,m,I0(O));list.push({niku:k,B:rows.slice(),wash:hit*.4,fade})}
   else place(s.key+'blade'+type,m,()=>blade(type,s),hit*.68,fade)
  }
+}
+// 自分の手。柄を握った右手を一つ作ってあり、左手は左右を返して使う。
+// b＝切っ先の向き、mune＝棟（刃の反対）の向き。ude は [右1/左-1, 柄のどこを握るか, ひじ] を手の数だけ。
+function te(kind,grip,axis,mune,ude,ma=1){
+ const h=hon[kind+'_te'];if(!h){yobu(kind);return false}
+ if(!h.ok||!gl||lost)return false
+ try{if(!prog)init();oku(h)}catch(x){error=String(x);delete hon[kind+'_te'];return false}
+ h.at=++meshOrder
+ const S=.44*ma,b=unit(axis),n=unit(mad(mune,b,-dp(mune,b))),w=[.153,-.12,.01],d0=[.529,-.8486,0]
+ for(const [sg,at,elbow] of ude){
+  const o=mad(grip,b,at),x=mul(cross(b,n),sg)
+  utsu(0,[mul(x,S),mul(b,S),mul(n,S),o],[right,up,front,O])
+  // 前腕は、手首からひじへまっすぐ。ねじれは手の甲に合わせる。
+  const W0=mad(mad(mad(o,x,S*w[0]),b,S*w[1]),n,S*w[2]),d=unit(sub(elbow,W0)),m=unit(mad(n,d,-dp(n,d)))
+  utsu(1,[mul(cross(d,m),S*sg),mul(d,.44),mul(m,S),W0],[[-.8486,-.529,0],d0,[0,0,1],w])
+  list.push({niku:h,B:rows.slice(),wash:0,fade:1})
+ }
+ return true
 }
 // 輪郭と本体。ほかの形と同じ奥行きの板に描く。
 function kaku(o,rimW){
@@ -3189,7 +3253,7 @@ function kaku(o,rimW){
  gl.bindBuffer(gl.ARRAY_BUFFER,h.vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,h.ibo)
  gl.vertexAttribPointer(0,4,gl.SHORT,true,q,0);gl.vertexAttribPointer(1,2,gl.UNSIGNED_SHORT,true,q,8);gl.vertexAttribPointer(2,3,gl.BYTE,true,q,12);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,false,q,16);gl.vertexAttribPointer(4,4,gl.UNSIGNED_BYTE,true,q,20)
  gl.enableVertexAttribArray(4)
- if(J.fk){gl.enableVertexAttribArray(5);gl.enableVertexAttribArray(6);gl.vertexAttribPointer(5,2,gl.UNSIGNED_SHORT,true,q,24);gl.vertexAttribPointer(6,2,gl.UNSIGNED_BYTE,true,q,28)}
+ if(J.fk){gl.enableVertexAttribArray(5);gl.enableVertexAttribArray(6);gl.vertexAttribPointer(5,2,gl.UNSIGNED_SHORT,true,q,24);gl.vertexAttribPointer(6,3,gl.UNSIGNED_BYTE,true,q,28)}
  else{gl.vertexAttrib2f(5,0,0);gl.vertexAttrib2f(6,0,0)}
  h.tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)})
  const nuru=({p,U},n,at)=>{
@@ -3206,18 +3270,20 @@ function kaku(o,rimW){
 // にらみ合いの目元。寄った時だけ、大きく描いた絵を使う（両目の間＝絵の幅の 1/1.95）。
 // 絵は [見開き, 半分, 閉じ]。始まってすぐに一度まばたきし、そのあと静かに目を細める。始まってからの秒だけで決め、「一閃」の出る時とは結び付けない。
 let hosoi=0
-function memoto(kind,v,drift){
- const h=hon[kind];if(!h?.ok||!h.me?.length)return false
- const w=202*(1+.052*v)*1.95,k=w*h.me[0].naturalHeight/h.me[0].naturalWidth,e=h.me,x=-w/2,y=-k*.51,b=t-.42
+// この間に体が届いても、終わるまで使わない（顔が急に替わると合図に見える）。
+const NIRAMI=['focus','signal','draw','t_kamae','t_ima','t_matsu','t_kekka']
+function memoto(kind,v,drift,friend){
+ const h=hon[kind],machi=state==='focus'||state==='t_kamae';if(!h?.ok||!h.me?.length)return false
+ const w=202*(1+.052*v)*1.95,k=w*h.me[0].naturalHeight/h.me[0].naturalWidth,e=h.me,x=-w/2,y=-k*.51,b=t-(friend?.74:.42)
  let n=0
- if(state==='focus'||state==='t_kamae'){hosoi=ramp(1.15,1.36,t);if(e[2]&&b>0&&b<.12)n=2}
- else if(!['signal','draw','t_ima','t_matsu','t_kekka'].includes(state))hosoi=0
- g.save();g.translate(M+2-(1-v)*14+1.2*sin(t*1.9),H*.5+4-drift*7+.6*sin(t*2.7));g.rotate(.006*sin(t*1.3))
+ if(machi){hosoi=ramp(friend?1.0:1.15,friend?1.24:1.36,t);if(e[2]&&b>0&&b<.12)n=2}
+ else if(!NIRAMI.includes(state))hosoi=0
+ const d=friend?-1:1;g.save();g.translate(M+(2-(1-v)*14+1.2*sin(t*1.9+d))*d,H*.5+4-drift*7+.6*sin(t*2.7+d));g.rotate(.006*sin(t*1.3)*d)
  g.drawImage(e[n]||e[0],x,y,w,k)
  if(!n&&e[1]&&hosoi>0&&state!=='intro'){const q=g.globalAlpha;g.globalAlpha=q*hosoi;g.drawImage(e[1],x,y,w,k);g.globalAlpha=q}
  g.restore();return true
 }
-return {memoto,yobu,aru,rig,kaku,reset,matsu:()=>Object.values(hon).every(h=>h.ok)}
+return {te,memoto,machi:k=>!!NA[k]&&!hon[k]?.ok&&T<6&&!!gl&&!lost&&(yobu(k),true),yobu,aru,rig,kaku,reset,matsu:()=>Object.values(hon).every(h=>h.ok)}
 })()
 // 敵と手元を同じ視点に置く。敵の武器が通過する交点に自分の刀を運ぶ。
 let guard=null,attack=null,cameraKick=null
@@ -3255,10 +3321,11 @@ function fixed(cx,cy,tipX,tipY,handZ=.61,tipZ=1.53){
  return [grip,axis]
 }
 function player(){
- let side=-swing,y=H*.966+sin(T*2.83)*4,t0=T-swingAt,k=cl(t0/(.179+nuki()*.6))
- let cx=M+side*162,cy=y,X=M+side*81,Y=.541*H+sin(T*3.5)*5
- let depth=.645,far=1.65,broom=spot[6]===6,rod=1
- if(broom){depth=.531;far=1.216;X=M+side*138;Y=.633*H+sin(T*3.5)*4;rod=.726}
+ let side=-swing,y=H*.785+sin(T*2.83)*4,t0=T-swingAt,k=cl(t0/(.179+nuki()*.6))
+ // muku＝棟を向ける側。刃はこれから斬る方へ向く。振りの間は後ろを向き、振り終わりに手首が返る。
+ let cx=M+side*112,cy=y,X=M+side*90,Y=.541*H+sin(T*3.5)*5,muku=side
+ let depth=.75,far=1.17,broom=spot[6]===6,rod=.86
+ if(broom){depth=.72;far=1.2;X=M+side*110;Y=.6*H+sin(T*3.5)*4;rod=.7}
  if(guard&&T-guard.at<.56){
   let a=T-guard.at,d=guard.d
   if(guard.form==='rising')d=-d
@@ -3267,36 +3334,47 @@ function player(){
   let angle=guard.form==='crown'?.27:guard.form==='sweep'?1.28:.835
   if(guard.form==='thrust')angle=1.1
   let sx=d*cos(angle),sy=sin(angle)
-  let h=min(271,H*.364)
-  let handX=x0+h*sx,handY=y0+h*sy
+  let h=min(194,H*.256)
+  // 両手とも画面に入る所で受ける。刃が当たる所を通る向きは変えない。
+  const pad=52+100*cos(angle),dx=max(66,min(h*cos(angle),(d>0?W-x0:x0)-pad))
+  let handX=x0+d*dx,handY=y0+min(h*sy,dx*Math.tan(angle))
   let rebound=.24*spring*(1-settle)
-  cx=mix(handX+d*spring*42,cx,settle);cy=mix(handY+spring*63,cy,settle)
+  cx=mix(handX+d*spring*12,cx,settle);cy=mix(handY+spring*63,cy,settle)
   X=mix(x0-sx*142+d*spring*88,X,settle);Y=mix(y0-sy*142+spring*53,Y,settle)
-  depth=.62-rebound*.46;far=1.55-.135*spring
+  depth=mix(.7-rebound*.4,depth,settle);far=mix(1.55-.135*spring,far,settle);muku=mix(d,side,settle)
   if(broom)rod=mix(.857,rod,settle)
  }else if(k<1){
   let swipe=attack&&T-attack.at<.47?attack:null
   let w=sin(k*pi),v=(1-cos(k*pi))/2
-  cx=M+side*162*(2*v-1);cy=y-H*.18*w
+  muku=side*(2*ramp(.62,1,k)-1)
+  cx=M+side*112*(2*v-1);cy=y-H*.06*w
   let a=swipe?.ang??swing*.51
   X=M+side*95*(2*v-1)+side*173*sin(k*tau)
   Y=H*(.52-.199*w)+cos(a)*19
   if(swipe){X=mix(X,swipe.x+side*161*(2*v-1),w);Y=mix(Y,swipe.y-185+124*sin(a)*(2*v-1),w)}
-  depth=.627+.16*w;far=1.59-.48*w
+  depth+=.04*w;far-=.06*w
  }
  // 鍔迫り合い。刀を合わせたまま、押した分だけ上がる。
  const oshi=Tachi.oshiai()?boss.tc:null
  if(oshi){
   const u=ramp(0,.16,t-oshi.at),q=cl(oshi.oshi),b=2.4*sin(T*61)
-  cx=mix(cx,M+side*92+b,u);cy=mix(cy,H*(.93-.13*q),u);X=mix(X,M-side*74-b,u);Y=mix(Y,H*(.4-.13*q),u);depth=.6;far=1.42;if(broom)rod=.8
+  cx=mix(cx,M+side*84+b,u);cy=mix(cy,H*(.79-.11*q),u);X=mix(X,M-side*74-b,u);Y=mix(Y,H*(.4-.13*q),u);depth=mix(depth,.7,u);far=mix(far,1.42,u);if(broom)rod=.8
  }
  let [grip,axis]=fixed(cx,cy,X,Y,depth,far)
  let q=suit(eNo()>=14?'genzo_houki':'genzo_wakai',true),type=weapon()||'broom'
- let pose=frame(grip,axis,[.68,.1,1],.77,rod,.77)
- place('POV'+type,pose,()=>blade(type,q))
- place('grasp',frame(grip,axis,front,.91,.91,.91),()=>handModel(q))
- let elbow=ray(cx+side*135,H+85,.45)
- link('ownCuff',grip,elbow,front,.94,()=>sleeve(q,false))
+ let mune=unit([.62*muku,.6,.5]);mune=unit(mad(mune,axis,-dp(mune,axis)))
+ // 構えた刀と手の見かけの大きさ。手と刀は同じ割合で縮める。
+ const ma=.82,r=.77*ma;rod*=ma
+ let pose=frame(grip,axis,cross(mune,axis),r,rod,r)
+ place('POV'+type,pose,()=>blade(type,q,-.216))   // 柄は、左手のすぐ下で終わる長さ
+ // 両手で持つ。右手は鍔のすぐ下、左手は柄の尻。ひじは体の両わきから動かない。
+ const te0=.106*rod-.058*ma,ude=[[1,te0,add(eye,[.35,-.68,-.3])],[-1,te0-.17*ma,add(eye,[-.27,-.74,-.26])]]
+ if(Nikutai.te('genzo_wakai',grip,axis,mune,ude,ma))return
+ ude.forEach(([,at,elbow],i)=>{
+  const g=mad(grip,axis,at)
+  place('grasp'+i,frame(g,axis,front,.91*ma,.91*ma,.91*ma),()=>handModel(q))
+  link('ownCuff'+i,g,elbow,front,.94,()=>sleeve(q,false))
+ })
 }
 
 // 足裏と地面の接点、光の向きで伸びる影。跳べば体だけが上がり、影は地面に残る。
@@ -3472,9 +3550,9 @@ function camera(){
 function saya(){
  const c=y=>.078*((y-.173)/1.12)**2,rows=[]
  for(let i=0;i<=9;i++){const y=.2+i*.13;rows.push([y,i===9?.03:.066-.0016*i,i===9?.02:.036,0,c(y)])}
- loft(rows,(i,j)=>j%3===2?'2b2438':'191722',Plate,14,.5)
- for(const y of [.21,.42,.66])inFrame(shift([c(y),0,0]),()=>ring(y,.071,.04,.03,'c79a4a',Gilt,14))
- inFrame(shift([c(1.36),0,0]),()=>ring(1.345,.05,.03,.05,'c79a4a',Gilt,12))
+ loft(rows,(i,j)=>'211d2d',Urushi,18,.8)
+ for(const y of [.21,.42,.66])inFrame(shift([c(y),0,0]),()=>ring(y,.071,.04,.03,'c79a4a',Kanagu,14))
+ inFrame(shift([c(1.36),0,0]),()=>ring(1.345,.05,.03,.05,'c79a4a',Kanagu,12))
  for(const y of [.49,.525,.56])inFrame(shift([c(y),0,0]),()=>ring(y,.075,.044,.026,'8c2f2a',Silk,14))
  path([[-.06,.525,.045],[-.075,.6,.056],[-.066,.72,.05]],[.012,.011,.016],'8c2f2a',Silk,7)
 }
@@ -3563,7 +3641,7 @@ function keyLight(key){
  lit=key==='dusk'?[-.86,.376,.298]:key==='hero'?[-.73,.489,.52]:key==='rival'?[.67,.44,.39]:key==='sun'?[.82,.52,.42]:[-.59,.61,.53]
 }
 function faceClose(kind,friend,intro,v,drift){
- if(!friend&&!intro&&Nikutai.memoto(kind,v,drift))return
+ if(!intro&&Nikutai.memoto(kind,v,drift,friend))return
  const dir=friend?1:-1
  view([0,1.52,0],450,M,H*.5,'423449',0)
  keyLight(friend?'hero':'rival')
@@ -3581,6 +3659,8 @@ function faceClose(kind,friend,intro,v,drift){
  draw();keyLight()
 }
 function sky(){
+ // 描き込んだ姿が届くまでは、題の絵だけにする（途中で姿が入れ替わって見えないように）
+ if(Nikutai.machi('genzo_wakai'))return
  const Y=H*.288
  view([0,1.42,0],min(690,H*.852),M,Y,'d17f55',0)
  keyLight('dusk')
@@ -3595,21 +3675,21 @@ function talk(kind){
  let X=other?-.11:.11
  view([0,1.282,0],min(484,H*.623),M,H*.424,'a5947f',0);keyLight(other?'rival':'hero')
  let distance=beast?kind==='voiddragon'?2.56:small?2.03:2.427:1.864
- let a=cast(kind,other?-1:1,1,[X+.041*sin(t*1.436),0,-distance],(other?.328:-.367)+.084*sin(t*1.38))
+ let a=cast(kind,-1,1,[X+.041*sin(t*1.436),0,-distance],(other?.328:-.367)+.084*sin(t*1.38))
  if(!beast){
   let d=a.d
   a.head=axes(pt(a.upper,[.01*d,.663,.058]),.155*d+.054*sin(t*1.6),.114+.027*sin(t*3.2),-.032*d)
   a.grip=[.378*d,1.036+.012*a.breath,.291]
   a.axis=unit([.45*d,.825,.221])
-  if(kind==='boy'){a.tool='bokutou';a.free=false;a.grip=[.045,1.15,.267];a.axis=unit([.464,.83,.164]);if(state==='finale'){a.grip=[-.27,1.005,.291];a.axis=unit([-.541,.261,.756]);a.head=axes([0,1.582,.071],-.19,-.042+.026*sin(t*3.2),-.092)}if(motsu)a.noBlade=true;else if(state==='finale')a.tool='sw5'}else if(!other)a.tool=motsu||weapon()||'broom'
+  if(kind==='boy'){a.tool='bokutou';a.free=false;a.grip=[.045,1.15,.267];a.axis=unit([.464,.83,.164]);if(state==='finale'){a.grip=[-.27,1.005,.291];a.axis=unit([-.541,.261,.756]);a.head=axes([0,1.582,.071],-.19,-.042+.026*sin(t*3.2),-.092)}if(motsu)a.noBlade=true;else if(state==='finale')a.tool='sw5'}else if(!other){a.tool=motsu||weapon()||'broom';if(a.tool!=='broom')a.axis=unit([.27*d,.88,.08])}
   // 預かった剣を、体の前に立てて見せる。
   if(motsu==='sw5'){a.grip=[.21*d,.98,.42];a.axis=unit([-.2*d,1,.06])}
   if(state==='win'&&!other){
    // 勝った顔。年ごろで構えが変わる：肩にかつぐ、頭を下げる、手をのばす、ほうきを立てる。
    const n=eNo(),k=n<5?0:n<9?1:n<14?2:3,bob=.02*sin(t*2.2)
-   if(k===0){a.grip=[.3*d,1.3+bob,.2];a.axis=unit([.42*d,.62,-.66]);a.head=axes(pt(a.upper,[.01*d,.663,.058]),.12*d,-.05+bob,-.1*d)}
-   else if(k===1){a.grip=[.3*d,.98,.3];a.axis=unit([.24*d,-.62,-.75]);a.head=axes(pt(a.upper,[.01*d,.655,.075]),.08*d,.36+bob,0)}
-   else if(k===2){a.grip=[.34*d,.98,.2];a.axis=unit([.34*d,-.55,-.76]);a.head=axes(pt(a.upper,[.01*d,.663,.058]),.1*d,.14+bob,.05*d)}
+   if(k===0){a.grip=[.3*d,1.2+bob,.24];a.axis=unit([.45*d,.75,-.35]);a.head=axes(pt(a.upper,[.01*d,.663,.058]),.12*d,-.05+bob,-.1*d)}
+   else if(k===1){a.grip=[.3*d,.98,.3];a.axis=unit([.42*d,-.86,-.22]);a.head=axes(pt(a.upper,[.01*d,.655,.075]),.08*d,.36+bob,0)}
+   else if(k===2){a.grip=[.34*d,.98,.2];a.axis=unit([.55*d,-.78,-.2]);a.head=axes(pt(a.upper,[.01*d,.663,.058]),.1*d,.14+bob,.05*d)}
    else{a.grip=[.34*d,1.05,.3];a.axis=unit([.06*d,1,.04])}
   }
   if(other&&s.demon){a.axis=unit([-.4*d,-.413,.731]);a.grip[1]=1.087}
@@ -3668,7 +3748,7 @@ function finale(scene){
     meetAt(master,[.075,1.04,.171],collision,[.052,.99,.198])
    }
    // 預かった剣は、布で巻いて縄で縛り、背中に負う。
-   if(deaiKen==='azukari')place('seoi',compose(master.base,frame([-.13,1.02,-.2],[.42,.9,-.06],front)),()=>{loft([[-.34,.035],[-.2,.045],[.9,.06],[1.2,.03]],'cfc4ae',Cloth,9);for(let i=0;i<7;i++)ring(-.2+i*.2,.06,.06,.03,'8a6636',Silk,9)})
+   if(deaiKen==='azukari')place('seoi',compose(master.base,frame([-.13,1.02,-.2],[.42,.9,-.06],front,.9,.7)),()=>{loft([[-.34,.035],[-.2,.045],[.9,.06],[1.2,.03]],'cfc4ae',Cloth,9);for(let i=0;i<7;i++)ring(-.2+i*.2,.06,.06,.03,'8a6636',Silk,9)})
    hito.push(master)
   }
   // ならず者三人。真ん中が頭。
@@ -3714,15 +3794,22 @@ function triumph(){
  view([0,1.17,0],height,M,H*.447,'583349',0);keyLight('hero')
  let end=H>786?.547:.508
  let you=cast(ch,-1,1,[mix(-1.363,end,step),0,-2.608+.188*sin(step*pi)],1.14+1.29*sheathe,.351*(1-sheathe)+.023,-.034)
- you.free=true;you.tool=weapon()||'broom'
+ you.e.katsu=true;you.free=true;you.tool=weapon()||'broom'
  you.grip=lerp([-.281,1.346-.344*step,.457],[-.196,.932,.267],sheathe)
  you.axis=unit(lerp([-.68,.316-.635*step,.886],[-.134,-.212,-1],sheathe))
  you.head=axes([.011,1.536,.095],-.598-.551*ramp(1.29,1.982,t),.04+.096*sheathe,-.063)
  you.pace=1-step;you.stepF=sin(step*pi*2);you.advance=1-step
- if(spot[6]!==6){
-  let A=pt(you.base,[-.215,.88,-.084]),B=pt(you.base,[-.344,.65,-.939])
-  stick(A,B,.039,'171726',Plate,.038)
-  if(sheathe>.937)you.noBlade=true
+ // 切っ先を鯉口に合わせてから、反りに沿って鞘へ滑らせる。納めた後も柄は腰に残る。
+ if(/^sw/.test(you.tool)){
+  const [hu,na]=sunpou(you.tool),A=[-.215,.88,-.084],F=frame(A,[-.129,-.23,-.855],up,hu,na),u=unit(F[1]),x=unit(F[0]),L=1.12*na,c=.078*hu
+  const awase=ramp(0,.5,sheathe),s=1-ramp(.5,1,sheathe)
+  you.grip=lerp([-.281,1.346-.344*step,.457],mad(mad(A,u,-(.142*na+s*L)),x,c*s*s),awase)
+  you.mune=lerp(front,up,awase)
+  you.axis=unit(lerp(unit([-.68,.316-.635*step,.886]),unit(mad(u,x,-2*c*s/L)),awase))
+  place('koshisaya',compose(you.base,F),()=>{
+   const sori=y=>.078*((y-.031)/1.12)**2,rows=[];for(let i=0;i<=8;i++)rows.push([i*.148,i===8?.045:.062-.001*i,i===8?.028:.04,0,sori(i*.148)]);loft(rows,'211d2d',Urushi,14,.8)
+   for(const y of [.014,1.166])inFrame(shift([sori(y),0,0]),()=>ring(y,y>.5?.05:.067,y>.5?.033:.044,.04,'c79a4a',Kanagu,14));for(const y of [.305,.34])inFrame(shift([sori(y),0,0]),()=>ring(y,.067,.045,.028,'8c2f2a',Silk,12))
+  })
  }
  let w=kind==='wolf'||kind==='crab',beast=beasts.has(kind),shrink=dragon?.849:beast?.931:1
  // 倒れ方は相手ごとに：狼は伏せ、カニは返り、傘は横倒し、岩は崩れ、老木は座りこむ。
@@ -4503,7 +4590,7 @@ function newrun(i=0,mode='hon',nan=db.nan??2){kazoe('asobu');p={i,mode,nan,nanMi
 // 出番の近い者から順に、一こまに一人ずつ形を作る。
 let warmList=[]
 function warmFor(i){
- Forge.yobu(chapters[i]?.[4]);if(sides[i])Forge.yobu(sides[i][4])
+ Forge.yobu(chapters[i]?.[4]);Forge.yobu('genzo_wakai');if(p)Forge.yobu(hero());if(sides[i])Forge.yobu(sides[i][4])
  const c=chapters[i];if(!c)return
  warmList=[]
  if(c[4]&&c[4]!=='iwa')warmList.push([c[4],true,0])
@@ -4546,7 +4633,7 @@ function story(s,fn){
  go('story');let lines=parts(s),i=0
  if(lines.length>1)skipButton(fn)
  function show(){
-  const [,who,text]=/^(?:(相手|景)：)?([^]*)$/.exec(lines[i]);storyWho=who||''
+  const [,who,text]=/^(?:(相手|景)：)?([^]*)$/.exec(lines[i]);storyWho=who||'';kataruAt=T
   let a=paper(side?L`寄り道　${L(enc[3])}`:who==='相手'?enc[3]:L`${chapter(p.i)}　${L(spot[7])}`,'<p>'+text+'</p>');nav(a,[[i+1<lines.length?'次へ':'進む',()=>++i<lines.length?show():fn(),'main']])}show()}
 
 // 船上の稽古は旅とは別。音量などの設定だけを共有する。
@@ -4954,6 +5041,7 @@ function win(){
  p.stock=min(3,p.stock+refill);p.step=side?'camp':'won';p.result=result;delete p.snap;save()}
 function reward(){
  if(trial)return trialResult()
+ kataruAt=T
  const s=result.s,goal=s>=.4?[.4,'見事']:s>=.3?[.3,'迅雷']:s>=.2?[.2,'神速']:null,o=owari[enc[3]]
  let a=paper(L`${L(result.label==='勝負あり'?'一本':result.label)}　${sec(s)} 秒`,(o?'<p>'+L`${L(enc[3])}「${L(o)}」`+(p.phase==='king'?'':'<br>'+L`源蔵「${L(kachi(p.i))}」`)+'</p>':'')+'<p>'+L`<b>相手より ${sec(max(0,(result.lim??limit())-s))} 秒 速い</b>　＋${result.bonus} 点`+'</p><small>'+L`反応 ${sec(result.a)} ＋ ${L(arms[spot[6]])} ${sec(result.b)}`+(p.i>=3?L`　札 ${p.stock} 枚`:'')+(goal?'<br>'+L`あと ${sec(s-goal[0]+.001)} 秒で「${L(goal[1])}」`:'')+'</small>')
  nav(a,[[side?'道に戻る':'先へ',side?()=>opt.story&&enc[11]?story(L(enc[11]),()=>camp()):camp():afterWin,'main']])
