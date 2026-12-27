@@ -1209,7 +1209,7 @@ function rgb(s){
  let n=parseInt(s.replace('#',''),16),v=[(n>>16)/255,((n>>8)&255)/255,(n&255)/255]
  colorMap.set(s,v);return v
 }
-const Cloth=0,Plate=1,Gilt=2,Light=3,Grain=4,Steel=5,Silk=6,Tsuka=8,Yaiba=9,Kanagu=10,Urushi=11 // 8〜11 は刀だけ。刀の座標（y が柄から切っ先）で、筆の線と色むらを描く
+const Cloth=0,Plate=1,Gilt=2,Light=3,Grain=4,Steel=5,Silk=6,Tsuka=8,Yaiba=9,Nata=9.3,Kanagu=10,Urushi=11 // 8〜11 は刀だけ。刀の座標（y が柄から切っ先）で、筆の線と色むらを描く
 let cache=new Map(),list=[],buffer=[],xf=I,meshOrder=0
 function trim(){
  let sum=0
@@ -1296,7 +1296,7 @@ function panel(poly0,c,r=Plate,z=.01){
  for(let i=0;i<q.length;i++){let j=(i+1)%q.length;quad(poly0[i],poly0[j],q[j],q[i],c,r)}
 }
 function place(key,m,fn,wash=0,fade=1){
- if(fade<=0)return
+ if(!fade)return   // マイナス＝向こうが透ける（33_nikutai.js の usuku）
  list.push({mesh:build(key,fn),m,wash,fade})
 }
 function link(key,a,b,ref,s,fn,hit=0,fade=1){
@@ -1374,7 +1374,7 @@ const fragmentSource=
 '   ito*=.55+.45*smoothstep(.0,.5,v);ito=mix(ito,ink,.75*(1.-smoothstep(.02,.055,w))*smoothstep(.6,.72,x));ito=mix(ito,ink,.6*(1.-smoothstep(.02,.09,abs(s.x/.031*(step(.5,fract((y+.301)/.105))*2.-1.)-(w-.42)*3.2)))*smoothstep(.33,.37,w));ito=mix(ito,ito*1.45+.03,k*.5*smoothstep(.55,.95,vn(vec2(s.x*420.,y*60.))));\n'+
 '   c=mix(same,ito,smoothstep(-.03,.05,v));c=mix(ink,c,1.-.85*(1.-smoothstep(.0,.13,abs(v)))*(.4+.6*k));spec=.07*pow(sh,9.);}\n'+
 // 刃：刃文、地肌、しのぎ、樋、擦り傷
-'  else if(mat<9.5){float e=(y-.173)/1.12,d=(s.x-.078*e*e)/(.042*(1.-.18*e)),j=vn(vec2(d*6.,y*17.))*.6+vn(vec2(d*17.,y*70.))*.4,hm=-.37+.10*sin(y*83.+2.*sin(y*21.))+.06*sin(y*193.)*m;\n'+
+'  else if(mat<9.5){float hb=step(9.2,mat),e=(y-.173)/mix(1.12,.986,hb),d=(s.x-.078*e*e)/mix(.042*(1.-.18*e),.114*(.69+.66*e),hb),j=vn(vec2(d*6.,y*17.))*.6+vn(vec2(d*17.,y*70.))*.4,hm=-.37+.10*sin(y*83.+2.*sin(y*21.))+.06*sin(y*193.)*m;\n'+
 '   vec3 ji=mix(vec3(.34,.40,.47),base,.6)*(.55+.72*j),ha=mix(vec3(.95,.95,.92),base,.2)*(.80+.28*j);\n'+
 '   c=mix(ha,ji,smoothstep(hm-.05,hm+.10,d));c+=k*.22*(1.-smoothstep(0.,.08,abs(d-hm-.03)));\n'+
 '   c=mix(c,vec3(.15,.19,.27)*(.6+.8*j),smoothstep(.20,.24,d));\n'+
@@ -1396,9 +1396,9 @@ const fragmentSource=
 ' color+=spec*specColor+rimK*(edge*.65*vec3(1.,.59,.22)*edgeLight+edge*vec3(.044,.085,.15));\n'+
 ' color+=vec3((h-.5)*.021);float f=clamp((-q.z-3.5)*mist,0.,.82);color=mix(color,haze,f);\n'+
 ' color=mix(color,vec3(1.,.93,.73),flash);\n'+
-' if(fade<.999){float sample0=hash(floor(s.xz*41.+s.y*91.));if(sample0>fade)discard;if(sample0>fade-.09)color=vec3(1.,.61,.14);}\n'+
+' if(fade>=0.&&fade<.999){float sample0=hash(floor(s.xz*41.+s.y*91.));if(sample0>fade)discard;if(sample0>fade-.09)color=vec3(1.,.61,.14);}\n'+
 ' if(rim.z>0.)color=mix(vec3(.052,.046,.075),haze*.42,f*.8);\n'+
-' gl_FragColor=vec4(color,1.);\n'+
+' gl_FragColor=vec4(color,1.)*(fade<0.?-fade:1.);\n'+
 '}'
 function init3(){
  try{
@@ -1446,7 +1446,7 @@ function draw(){
    bound=mesh
   }
   for(let j=0;j<4;j++){mat4[j*4]=m[j][0];mat4[j*4+1]=m[j][1];mat4[j*4+2]=m[j][2]}
-  gl.uniformMatrix4fv(vars.joint,false,mat4);gl.uniform1f(vars.flash,opt.soft?wash*.32:wash);gl.uniform1f(vars.fade,cl(fade))
+  gl.uniformMatrix4fv(vars.joint,false,mat4);gl.uniform1f(vars.flash,opt.soft?wash*.32:wash);gl.uniform1f(vars.fade,cl(fade,-1,1))
   gl.drawArrays(gl.TRIANGLES,0,mesh.data.length/10)
   triangles+=mesh.data.length/30
  }
@@ -1512,7 +1512,7 @@ function paintCPU(){
      if(u<-.000001||v<-.000001||u+v>1.000001)continue
      let z=iz0+u*d1+v*d2
      if(z<zbuf[index])continue
-     if(fade<.998&&((x*37+y*71)&63)>.99+63*fade)continue
+     if(abs(fade)<.998&&((x*37+y*71)&63)>.99+63*abs(fade))continue
      raw32[index]=pixel;zbuf[index]=z
     }
    }
@@ -2092,7 +2092,7 @@ function skirt(s){
 }
 // 体に合わせた刀の大きさ [太さ, 長さ]。背たけ175cmの人で、刃渡り72cm・柄29cm・全長105cmほど。
 // 形そのものは大きく作ってある（刃渡り1.12＝110cm）ので、人が持つ時はこれを掛ける。
-const sunpou=type=>type==='bokutou'?[.66,.72]:/^sw/.test(type)?[.58,.66]:[1,1]
+const sunpou=type=>type==='bokutou'?[.66,.72]:/^sw/.test(type)?[.58,.66]:type==='cleaver'?[.8,.78]:type==='fire'?[.82,.8]:[1,1]
 function blade(type,s,e=-.301){
  let wood=type==='bokutou',sweep=type==='broom',broad=type==='cleaver',fire=type==='fire',staff=wood||sweep
  let metal=wood?'bd7639':sweep?'e4be65':s.edge
@@ -2115,15 +2115,15 @@ function blade(type,s,e=-.301){
  if(wood)loft([[.098,.033],[.121,.045],[.129,.091],[.141,.095],[.151,.035],[.206,.031]],(i,j)=>j===2?metal:'7b3b24',Grain,14)
  else loft([[.112,.036],[.122,.04],[.1235,.090],[.127,.0955],[.137,.0955],[.1405,.090],[.142,.044],[.143,.036],[.208,.031]],metal,Kanagu,30,.15)
  if(wood){loft([[.147,.038,.031],[.79,.036,.028,.004,.026],[1.063,.032,.025,0,.057],[1.114,.016,.017,0,.072]],(i)=>i%4?'c37a41':'824419',Grain,10,.62);return}
- let trail=type==='sw3'?'a88bff':type==='sw4'||fire?'ff401c':type==='sw5'?'ffd055':type==='sw6'?'36f6fc':silver
+ let trail=type==='sw3'?'a88bff':type==='sw4'?'ff6026':fire?'ff401c':type==='sw5'?'ffd055':type==='sw6'?'36f6fc':silver
  let w=broad?.114:.042
  let curve=t=>.078*t*t
  for(let i=0;i<8;i++){
   let a=i/8,b=a+.125,point=(t,d,z)=>[curve(t)+w*d*(broad?.69+t*.66:1-.18*t)*(t===1?.01:1),.173+t*(broad?.986:1.12),z*(t===1?.01:.013)]
   for(let d of [-1,1]){
-   quad(point(a,-1,0),point(b,-1,0),point(b,.21,d),point(a,.21,d),fire?'fc962e':trail,broad?Steel:Yaiba)
-   quad(point(a,.21,d),point(b,.21,d),point(b,1,0),point(a,1,0),broad?'252136':trail,broad?Plate:Yaiba)
-   quad(point(a,-1.09,0),point(b,-1.09,0),point(b,-.89,d*.24),point(a,-.89,d*.24),ivory,broad?Light:Yaiba)
+   quad(point(a,-1,0),point(b,-1,0),point(b,.21,d),point(a,.21,d),fire?'fc962e':trail,broad?Nata:Yaiba)
+   quad(point(a,.21,d),point(b,.21,d),point(b,1,0),point(a,1,0),trail,broad?Nata:Yaiba)
+   quad(point(a,-1.09,0),point(b,-1.09,0),point(b,-.89,d*.24),point(a,-.89,d*.24),ivory,broad?Nata:Yaiba)
   }
  }
  if(type!=='sw2')for(let d of [-1,1])path([[0,.113,0],[d*.084,.156,0],[d*.126,.214,0],[d*.143,.291,0]],[.031,.026,.015,.001],metal,Kanagu)
@@ -2231,7 +2231,7 @@ function motion(e){
  const big=!!e.big,d=e.dir||((e.d===0||e.d>1&&e.x<M)?-1:1),S=scaleFor(e),yMax=profile(e.kind)
  const mi=big&&e.tc?Tachi.mi(e):null
  let moving=big?null:route(e),u=big?1:moving.u
- const lead=big&&e.block&&e.busy&&!e.loaded?mix(e.prevDir||d,d,ramp(0,min(.27,e.run*.843),t-e.at)):d
+ const lead=big&&(e.block||e.shot)&&e.busy&&!e.loaded?mix(e.prevDir||d,d,ramp(0,min(.27,e.run*.843),t-e.at)):d
  let dead=e.dead!==undefined,age=t-(e.hit??-5),active=e.active,time=active?max(0,t-e.cue):0
  let l=active?e.horde&&!e.tut?cl(1-(e.span-time)/e.warn):cl(time/e.span):0,w=e.loaded?ramp(0,e.windup||K.windup,t-e.loaded):0
  let impact=big&&age>=0&&age<.78&&!e.busy
@@ -2332,6 +2332,9 @@ function motion(e){
  if(e.kind==='garam'||e.kind==='demonlord'||e.kind==='balza'){idle=[.425,1.04+.036*breath,.165];idleDir=[.439,.652,.316]}
  if(e.kind==='ghost'){idle=[.351,1.19+.06*breath,.21];idleDir=[.487,-.316,.741]}
  if(e.kind==='arena'||e.kind==='gatekeeper'){idle=[.369,1.371+.04*breath,.244];idleDir=[.383,.561,-.627]}
+ // 立体の体で両手に持つ者は、体の前で構える（わきで構えると、奥の腕が胴の中を通って、片腕に見える）。
+ if(big&&Nikutai.ryoute(e.kind)){idle=[.10,1.02+.029*breath,.43];idleDir=[.50,.74,.40]}
+ let hikae
  let attack=e.shot?.82*f:f
  let grip=lerp(lerp(idle,windHand,w),clashHand,attack)
  let axis=lerp(lerp(idleDir,windTip,w),clashTip,attack)
@@ -2339,6 +2342,8 @@ function motion(e){
   grip=lerp([.41,.981+.16*pace*stepF,.231],[.365,1.695,.027],w)
   grip=lerp(grip,[.127,1.281,.813],ease(f*1.6));axis=[.6,.42,-.44]
   if(e.shot==='矢')grip=lerp([.309,.991,.278],[.121,1.359,.702],cl(w+f))
+  // 投げる時も、刀は消さない。両手の構えから、空いた手で刀をわきへ下ろし、もう片方の手で投げて、また構えに戻る。
+  else if(big&&Nikutai.ryoute(e.kind)){hikae=w;if(!drawn)grip=lerp(idle,[.365,1.695,.027],w)}
  }
  if(terminal){
   let target=mad(clashHand,unit(clashTip),.689)
@@ -2356,12 +2361,15 @@ function motion(e){
   grip=lerp(grip,[.69,1.724,.065],shove)
   axis=lerp(axis,[.82,.31,-.32],shove)
   grip=lerp(grip,idle,recover);axis=lerp(axis,idleDir,recover)
+  if(hikae!==undefined)hikae=1-recover
  }
  if(offGuard>0){grip=lerp(grip,[.64,.894,.135],offGuard);axis=lerp(axis,[.64,-.78,.148],offGuard)}
  if(!big&&!drawn&&!e.loaded){
   grip=lerp(grip,[.429,.984+.169*stepF,.13+stepF*.35],pace)
   axis=lerp(axis,[.382,.217,-.972],pace)
  }
+ let hikaeru=null
+ if(hikae!==undefined){const m=v=>[v[0]*lead,v[1],v[2]];hikaeru={k:hikae,grip:m(lerp(idle,[-.41,.93,.17],hikae)),axis:unit(m(lerp(idleDir,[-.62,.52,.42],hikae)))}}
  grip[0]*=lead;axis[0]*=lead;axis=unit(axis)
  let palm=pt(base,grip),edge=unit(vector(base,axis)),tip=mad(palm,edge,S*1.24)
  let strikePoint=mad(palm,edge,S*.689)
@@ -2388,7 +2396,7 @@ function motion(e){
   cx=mix(cl(launch[0],54,W-54),e.x,r);cy=mix(cl(launch[1]+43,.313*H,.617*H),H*.65,r)
  }
  if(active){cx=cl(cx, 50,W-50);cy=cl(cy,H*.306,H*.727)}
- let a={e,big,base,S,d,lead,u,floor,fall,l,w,f,push,pace,t,stepF,miss,time,deadT,breath,walk,slip,contact,offGuard,recoil,windPos,advance,center,upper,head,grip,axis,palm,tip,edge,foot,style,strikePoint,vis,hit:dead&&e.ok?cl(1-age*7):impact&&e.ok?cl(1-abs(age-(e.shot?.113:0))*8)*(e.bounced?.47:.89):0,fade:dead?1-ramp(.33,.96,deadT):mi?mi.fade:1}
+ let a={e,hikaeru,big,base,S,d,lead,u,floor,fall,l,w,f,push,pace,t,stepF,miss,time,deadT,breath,walk,slip,contact,offGuard,recoil,windPos,advance,center,upper,head,grip,axis,palm,tip,edge,foot,style,strikePoint,vis,hit:dead&&e.ok?cl(1-age*7):impact&&e.ok?cl(1-abs(age-(e.shot?.113:0))*8)*(e.bounced?.47:.89):0,fade:dead?1-ramp(.33,.96,deadT):mi?mi.fade:1}
  Object.assign(e,{bx,by,cx,cy,h:vis,l,b:w,f:deadT,u,sign:d,walk:stepF})
  if(e.machi){a.noBlade=true;a.free=true}
  if((e.hata&&e.called&&!e.saru||e.mine&&dead)&&!style){
@@ -2521,15 +2529,18 @@ function renderActor(a){
  a.pads=[]
  let e=a.e,s=suit(e.kind,!!e.big,e.shade||0,e.kage)
  const h=Nikutai.aru(e)
- if(h&&!a.style)Nikutai.rig(a,s,h);else if(a.style)creature(a,s);else humanRig(a,s)
+ if(h)(a.style?Nikutai.rigK:Nikutai.rig)(a,s,h);else if(a.style)creature(a,s);else humanRig(a,s)
 }
 
 
 
 
 // 人とは骨の組み方を分ける。各関節は、その場で計算した踏み場と攻撃の到達点を結ぶ。
+// 立体の体がある者は、部品を描かずに、関節の場所だけをここへ書き留める（33_nikutai.js の rigK）。
+let kiroku=null
 function bodyRig(a,s){
  const {base,S,fade,hit}=a
+ if(kiroku){const put=(k,v)=>{(kiroku[k]||=[]).push(v)};return {show:put,memo:put,bone:(k,A,B)=>put(k,[A,B]),stick0:(A,B)=>put('stick',[A,B]),aim,gaze(){}}}
  const show=(k,m,fn)=>place(s.key+k,compose(base,m),fn,hit*.6,fade)
  const bone=(k,A,B,fn,r=1,pole=front)=>link(s.key+k,pt(base,A),pt(base,B),unit(vector(base,pole)),S*r,fn,hit*.6,fade)
  const stick0=(A,B,w,c,r=Plate,w2=w)=>stick(pt(base,A),pt(base,B),w*S,c,r,w2*S,hit*.6,fade)
@@ -2544,7 +2555,7 @@ function bodyRig(a,s){
   const m=compose(base,axes)
   a.gaze={m,eye:pt(m,eye0),span:span*S}
  }
- return {show,bone,stick0,aim,gaze}
+ return {show,bone,stick0,aim,gaze,memo(){}}
 }
 // 構えで当たる所が変わる。上段は高く、切り上げは低く、突きは内へ。
 function beastGoal(kind,d,form='',mato){
@@ -2622,7 +2633,7 @@ function wolf(a,s,Rig){
   let top=pt(rib,[j*.137,-.002,I*.316]),ground=.048+pace*.19*max(0,cos(b0))
   let paw=[j*(.161+.065*w+.11*f),ground,(I===1?.378:-.456)+sin(b0)*pace*.239+I*.16*w]
   if(forward){
-   paw=lerp(paw,[j*(.321+.193*u),.39+f*.54+.279*u,.63-.199*u],cl(f*1.43+u+o*.2))
+   paw=lerp(paw,kiroku?[j*(.20+.06*u),.39+f*.54+.18*u,.63-.09*u]:[j*(.321+.193*u),.39+f*.54+.279*u,.63-.199*u],cl(f*1.43+u+o*.2))
    paw=aim(paw,j)
   }
   a.pads.push(paw)
@@ -2655,7 +2666,7 @@ function creature(a,s){
 
 // 港の船長。甲羅の揺れに対して足先を地面に残し、爪の上下を別々に閉じる。
 function crab(a,s,Rig){
- const {show,bone,stick0,aim,gaze}=Rig
+ const {show,bone,stick0,aim,gaze,memo}=Rig
  let {walk,pace,advance:f,windPos:w,stepF,slip,offGuard:o,recoil,push,breath:b,d}=a
  let mid=s.big?'ac2632':s.mid,lip=s.big?'ff7431':'e35a24',dark=s.dark,moss='18364a'
  let u=cl(recoil+push),h=.416+.035*b+.066*pace*abs(stepF)-.119*slip-.078*w+.132*f-.087*o+.092*u
@@ -2710,7 +2721,7 @@ function crab(a,s,Rig){
   let K=hinge(A,B,[j,-.08,-.437],.299,.311)
   bone('arm',A,K,()=>loft([[0,.073],[.86,.094],[1,.06]],dark,Plate,8))
   bone('wrist',K,B,()=>{loft([[0,.061],[.67,.121],[1,.087]],mid,Plate,9);ring(.73,.12,.12,.127,s.edge)})
-  let m=axes(B,-j*(.46+.35*f),-.38+.32*f,-.426*j-.37*j*w+.34*j*u,s.big?1.12:1)
+  let m=axes(B,-j*(.46+.35*f),-.38+.32*f,-.426*j-.37*j*w+.34*j*u,s.big?1.12:1);memo('hasami'+j,m)
   for(let top of [-1,1]){
    let open=.053+.136*(.5+.5*sin(t*4+j))+.48*w+.245*u-.14*f
    show('claw'+j+top,at(m,O,.25*j,-top*open),()=>{
@@ -2725,11 +2736,12 @@ function crab(a,s,Rig){
 }
 // 一本足の化け傘。走り込みと同時に骨が開き、逆回転して舌を振る。
 function kasa(a,s,Rig){
- const {show,bone,stick0,aim,gaze}=Rig
+ const {show,bone,stick0,aim,gaze,memo}=Rig
  let {d,breath:b,pace,advance:f,windPos:w,stepF,walk,slip,push,recoil,offGuard:o}=a
  let u=cl(push+recoil),bounce=abs(cos(walk*1.16))*(.075+.201*pace),h=1.108+.076*b+bounce-.237*w-.254*o-.167*slip+.235*u
  let yaw=d*(.07+.663*w-.271*f-u*.795),pitch=-.077+.172*w+.133*f-.637*u+.692*o,tilt=d*(.186*b+.128*stepF+.457*u)
  let top=axes([.099*stepF*pace,h,.11*f-.145*u],yaw,pitch,tilt)
+ memo('top',top)
  let pivot=pt(top,[0,-.138,0]),foot=[-.133*d,.093+.4*bounce,.126+.24*stepF*pace+.172*f]
  a.pads.push(foot)
  let knee=hinge(pivot,foot,[d*.62,.051,1],.59,.521)
@@ -2988,12 +3000,14 @@ function dragon(a,s,Rig){
 // 描き込んだ立体の体。katachi/ から大将ごとに読み、今の動きの関節に合わせて曲げる。
 // 骨：0腰 1胸 2頭／左から順に 3上腕 4前腕 5手 6もも 7すね 8足／右は 9〜14。
 const Nikutai=(()=>{
-const NA={"genzo_wakai":"dbede3df","narazu":"b91851e9"},hon={},dame={},N0=15
-let prog,progK,rows=new Float32Array(N0*12)
+const NA={"arena":"83a6dd5f","balza":"866c4d05","crab":"4a906417","demonlord":"dde49e33","garam":"0acb777a","gatekeeper":"98e98aa4","genzo_houki":"4a96885d","genzo_wakai":"8edf49ce","ghost":"237b1242","goblin":"fa99572b","golem":"5ec2fca1","hei_odoroki":"e84f080b","hero":"43779701","kasa":"20ed2cf4","kobushi":"4d219cb5","narazu":"b91851e9","narazu_warau":"8cd1334c","senpai":"2067bfc1","treant":"c5b50860","voiddragon":"e394e317","wolf":"c7b71d67"},hon={},dame={},N0=15,N1=30
+let prog,progK,kemo,kemoK,rows=new Float32Array(N1*12)
 // 表情の絵の並び（katachi を作る kao.py と同じ順）
+// 指のそろったこぶし（katachi/kobushi.js）を、元の手と取り替える人。[手の色の倍率 赤,緑,青, こぶしの真ん中から手首まで]（kobushi.py が出す）
+const HADA={senpai:[.9,.82,.82,.086],hero:[1.02,.92,.85,.087],hei_odoroki:[.82,.76,.76,.1],narazu_warau:[.76,.74,.78,.09],balza:[.84,.74,.7,.092],arena:[.9,.85,.85,.1],garam:[.95,.93,.92,.082],demonlord:[.66,.64,.84,.098],ghost:[.62,.82,1.14,.092],goblin:[.66,.86,.56,.12],gatekeeper:[.98,.86,.88,.088],narazu:[.92,.78,.72,.09],genzo_wakai:[1.02,1,.98,.092],genzo_houki:[.99,.92,.83,.092]}
 const HYOU={niramu:0,sakebu:1,itai:2,odoroku:3,matataku:4,hanasu:5,niyari:6,munen:7}
 const VS='attribute vec4 pa; attribute vec2 uv; attribute vec3 nor; attribute vec4 bi,bw; attribute vec2 fa; attribute vec3 fb;\n'+
-'uniform vec4 B[45]; uniform float R; uniform vec3 eye,rim; uniform vec4 projection; uniform vec3 ago;\n'+
+'uniform vec4 B[HONE]; uniform float R; uniform vec3 eye,rim; uniform vec4 projection; uniform vec3 ago;\n'+
 'varying vec2 t; varying vec3 q,a,b,c,fq; varying float ao;\n'+
 'void main(){\n'+
 ' ivec4 i=ivec4(bi*3.+.5);\n'+
@@ -3008,7 +3022,7 @@ const VS='attribute vec4 pa; attribute vec2 uv; attribute vec3 nor; attribute ve
 '}'
 const FS='precision highp float;\n'+
 'varying vec2 t; varying vec3 q,a,b,c,fq; varying float ao;\n'+
-'uniform sampler2D iro,muki; uniform vec3 sun,haze,rim; uniform float mist,flash,fade;\n'+
+'uniform sampler2D iro,muki; uniform vec3 sun,haze,rim; uniform float mist,flash,fade,ura; uniform vec3 some;\n'+
 'float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}\n'+
 '#ifdef KAO\n'+
 'uniform sampler2D kao,nagare; uniform vec3 me,ku; uniform vec4 maru;\n'+
@@ -3021,10 +3035,12 @@ const FS='precision highp float;\n'+
 '#endif\n'+
 'void main(){\n'+
 ' float f=clamp((-q.z-3.5)*mist,0.,.82);\n'+
-' if(fade<.999){float s=hash(floor(t*230.));if(s>fade)discard;}\n'+
-' if(rim.z>0.){gl_FragColor=vec4(mix(vec3(.052,.046,.075),haze*.42,f*.8),1.);return;}\n'+
+// fade がマイナス＝生きたまま姿を薄くする（穴をあけずに、向こうが透ける）。プラス＝倒れて燃え散る。
+' float usu=fade<0.?-fade:1.;\n'+
+' if(fade>=0.&&fade<.999){float s=hash(floor(t*230.));if(s>fade)discard;}\n'+
+' if(rim.z>0.){gl_FragColor=vec4(mix(vec3(.052,.046,.075),haze*.42,f*.8),1.)*usu;return;}\n'+
 ' vec3 m=texture2D(muki,t).xyz*2.-1.,N=normalize(vec3(dot(a,m),dot(b,m),dot(c,m))),V=normalize(-q),L=normalize(sun);\n'+
-' vec3 k=texture2D(iro,t).rgb;\n'+
+' vec3 k=texture2D(iro,t).rgb*some;\n'+
 '#ifdef KAO\n'+
 ' vec2 h=fq.xy,o=(h-maru.xy)/maru.zw; float w=fq.z*(1.-smoothstep(.80,1.02,length(o)));\n'+
 ' k=mix(k,mix(tsunagu(me,h),tsunagu(ku,h),smoothstep(.49,.60,h.y)),w);\n'+
@@ -3036,14 +3052,19 @@ const FS='precision highp float;\n'+
 ' vec3 color=k*mix(vec3(.50,.50,.62),vec3(1.12,1.07,.99),l)*dark+vec3(.012,.014,.032);\n'+
 ' color+=k*.16*smoothstep(.80,.98,hi);\n'+
 ' float e=pow(1.-face,3.);color+=e*dark*(.34*vec3(1.,.62,.28)*max(0.,dot(N,normalize(vec3(.83,.49,-.22))))+vec3(.03,.055,.10));\n'+
+// 布や袖の裏側は、影に沈める（ふち明かりを当てると、板が浮いて見える）。
+' if(ura<1.&&!gl_FrontFacing)color=k*vec3(1.,.97,1.2)*ura*dark+vec3(.012,.014,.032);\n'+
 ' color+=vec3((hash(floor(gl_FragCoord.xy*.89))-.5)*.026);\n'+
 ' color=mix(color,haze,f);color=mix(color,vec3(1.,.93,.73),flash);\n'+
-' if(fade<.999&&hash(floor(t*230.))>fade-.09)color=vec3(1.,.61,.14);\n'+
-' gl_FragColor=vec4(color,1.);\n'+
+' if(fade>=0.&&fade<.999&&hash(floor(t*230.))>fade-.09)color=vec3(1.,.61,.14);\n'+
+' gl_FragColor=vec4(mix(color,color*.55+haze*.6,(1.-usu)*.6),1.)*usu;\n'+
 '}'
 // 名を呼んで読み始める。届くまでは今までの形で描く。
+// 同じ人は同じ体を使う（道場の源蔵と、旅の終わりの源蔵）。
+const karada=k=>k==='genzo'?'genzo_houki':k
 function yobu(kind){
- if(!NA[kind]||hon[kind])return
+ kind=karada(kind);if(!NA[kind]||hon[kind])return
+ if(HADA[kind])yobu('kobushi')
  hon[kind]={at:0};const s=document.createElement('script')
  s.src='katachi/'+kind+'.js?rev='+NA[kind];s.onerror=()=>{s.remove();const h=hon[kind];if(h&&(h.again=(h.again||0)+1)<4)setTimeout(()=>{delete hon[kind];yobu(kind);if(hon[kind])hon[kind].again=h.again},3000)}
  s.onload=()=>s.remove();document.head.append(s)
@@ -3051,30 +3072,31 @@ function yobu(kind){
 function ireru(kind,J,ten,iro,muki,me,ks){
  const s=atob(ten),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i)
  const k=J.se,hb=J.fk?32:24,h={J,hb,at:0,ten:u.subarray(0,J.n*hb),sumi:u.slice(J.n*hb)},v=n=>mul(J[n],k)
- h.P={};if(!J.ken)for(const n of ['koshi','mune','kubi','kata','hiji','te','momo','hiza','ashi','me'])h.P[n]=v(n)
+ h.P={};if(!J.ken)for(const n of ['koshi','mune','kubi','kata','hiji','te','momo','hiza','ashi','me'])if(J[n])h.P[n]=v(n)
  const yomu=d=>{const i=new Image;i.src='data:image/webp;base64,'+d;return i}
  h.e=[iro,muki,...ks||[]].map(yomu);h.me=(me||[]).map(yomu)
  Promise.all([...h.e,...h.me].map(i=>i.decode())).then(function tateru(){if(NIRAMI.includes(state)&&!paused)return void setTimeout(tateru,100);h.ok=true;lastView=-1}).catch(()=>{if((dame[kind]=(dame[kind]||0)+1)>3){delete NA[kind];delete hon[kind]}else setTimeout(()=>{delete hon[kind]},3000)})
  hon[kind]=h
 }
 window.Niku={ireru}
-function reset(){prog=progK=null;for(const k in hon)delete hon[k].vbo}
-function init(){
+function reset(){prog=progK=kemo=kemoK=null;for(const k in hon)delete hon[k].vbo}
+function dougu(){
  const sh=(t,s)=>{const a=gl.createShader(t);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a}
- const tsukuru=d=>{
-  const p=gl.createProgram(),U={};gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,d+FS))
+ return (d,n)=>{
+  const p=gl.createProgram(),U={};gl.attachShader(p,sh(gl.VERTEX_SHADER,VS.replace('HONE',n*3)));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,d+FS))
   ;['pa','uv','nor','bi','bw','fa','fb'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p)
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
-  for(const n of ['B','R','eye','rim','projection','iro','muki','sun','haze','mist','flash','fade','ago','kao','nagare','me','ku','maru'])U[n]=gl.getUniformLocation(p,n)
+  for(const n of ['B','R','eye','rim','projection','iro','muki','sun','haze','mist','flash','fade','ago','kao','nagare','me','ku','maru','some','ura'])U[n]=gl.getUniformLocation(p,n)
   return {p,U}
  }
- prog=tsukuru('');progK=tsukuru('#define KAO\n')
 }
+function init(){const f=dougu();prog=f('',N0);progK=f('#define KAO\n',N0)}
+function initK(){const f=dougu();kemo=f('',N1);kemoK=f('#define KAO\n',N1)}
 function oku(h){
  if(h.vbo)return
  // 絵の置き場は、人と刀で三組まで。古い物から空ける。
  const old=Object.values(hon).filter(o=>o.vbo).sort((a,b)=>a.at-b.at)
- while(old.length>5){const o=old.shift();gl.deleteBuffer(o.vbo);gl.deleteBuffer(o.ibo);o.tex.forEach(t=>gl.deleteTexture(t));delete o.vbo}
+ while(old.length>6){const o=old.shift();gl.deleteBuffer(o.vbo);gl.deleteBuffer(o.ibo);o.tex.forEach(t=>gl.deleteTexture(t));delete o.vbo}
  h.vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,h.vbo);gl.bufferData(gl.ARRAY_BUFFER,h.ten,gl.STATIC_DRAW)
  h.ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,h.ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,h.sumi,gl.STATIC_DRAW)
  const an=gl.getExtension('EXT_texture_filter_anisotropic')
@@ -3082,16 +3104,19 @@ function oku(h){
 }
 // 使える時だけ返す。一度でも使えない事があれば、その場面は今までの形のまま。
 function aru(e){
- if(!e.big||e.zako||e.kage||!NA[e.kind])return null
- const h=hon[e.kind];if(!h){yobu(e.kind);return null}
+ const kd=karada(e.kind);if(!e.big||e.zako||e.kage||!NA[kd])return null
+ const h=hon[kd];if(!h){yobu(kd);return null}
  if(!h.ok||!gl||lost)return null
- try{if(!prog)init();oku(h)}catch(x){error=String(x);delete NA[e.kind];return null}
+ try{if(!prog)init();if(h.J.kemono&&!kemo)initK();oku(h)}catch(x){error=String(x);delete NA[kd];return null}
  h.at=++meshOrder;return h
 }
 // 関節の間を、曲がる向きをそろえて写す。伸び縮みは長さの向きだけ。
 function kumi(o,y,n){y=unit(y);const x=unit(cross(y,n)),z=cross(x,y);return [x,y,z,o]}
-function hone(i,A,B,mage,a,b,mage0,S){
- const v=sub(B,A),w=sub(b,a),p=kumi(A,v,mage),q=kumi(a,w,mage0),s=length(v)/length(w)
+// D＝手足の付け根から先まで。ひじ・ひざの折れる軸を D から決める（骨と曲げる向きが重なった時に、肩当てが一瞬で裏返るのを防ぐ）。
+function hone(i,A,B,mage,a,b,mage0,S,D){
+ let v=sub(B,A),w=sub(b,a),p=kumi(A,v,mage)
+ if(D){const m=cross(D,mage),y=p[1],n=length(m);if(n>.02*length(D)*length(mage)){const x=unit(mad(m,y,-dp(m,y)));p=[x,y,cross(x,y),A]}}
+ const q=kumi(a,w,mage0),s=length(v)/length(w)
  utsu(i,[mul(p[0],S),mul(p[1],s),mul(p[2],S),A],q)
 }
 // 世界＝P・(もとの骨の枠 Q の逆)
@@ -3111,8 +3136,8 @@ function hyoujou(a,h){
  if(k.ba!==state){k.ba=state;k.hajime=T}
  const kara=T-max(k.hajime,kataruAt)
  let me='niramu',ku='niramu',sp=8,aku=0,shizuka=false
- const ore=e.kind==='genzo_wakai',hanasi=state==='meet'&&opt.story||state==='story'||state==='ending'
- const pakupaku=v=>{const q=floor(v*8.5);return yure(q)<.36?'niramu':!ore&&yure(q+9)<.24?'sakebu':'hanasu'}
+ const ore=e.kind==='genzo_wakai'||e.kind==='genzo_houki',hanasi=state==='meet'&&opt.story||state==='story'||state==='ending'
+ const pakupaku=v=>{const q=floor(v*8.5);return yure(q)<.36?'niramu':!ore&&e.kind!=='demonlord'&&yure(q+9)<.24?'sakebu':'hanasu'}
  if(e.make&&(state==='win'||state==='t_owari')){
   // すれ違うまで叫び、斬られた事に気づき、膝をつく。
   if(t<.40){me=ku='sakebu';sp=16;aku=1}
@@ -3173,8 +3198,9 @@ function hyoujou(a,h){
  const E=v=>[v[0],v[1],v[2]*v[2]*(3-2*v[2])]
  return {me:E(k.me),ku:E(k.ku),aku:k.aku}
 }
+const usuku=a=>a.fade<.999&&a.e.dead===undefined&&!a.e.make?-max(.02,a.fade):a.fade
 function rig(a,s,h){
- const {e,base,d,S,fall,pace,stepF,walk,f,w,windPos,advance,push,recoil,slip,offGuard,grip,axis,fade,hit}=a,P=h.P
+ const {e,base,d,S,fall,pace,stepF,walk,f,w,windPos,advance,push,recoil,slip,offGuard,grip,axis,hit}=a,P=h.P,fade=usuku(a)
  const q=P.koshi[1]/.91,center=[a.center[0],a.center[1]*q,a.center[2]],upper=[a.upper[0],a.upper[1],a.upper[2],center]
 
  const G=m=>compose(base,m),J=(n,k)=>[P[n][0]*k,P[n][1],P[n][2]],I0=o=>[right,up,front,o]
@@ -3185,7 +3211,8 @@ function rig(a,s,h){
  const iki=kao?.016*sin(T*3.4)+.02*kao.aku:0
  utsu(0,G(pel),I0(P.koshi));utsu(1,G([mul(upper[0],1+iki*.7),upper[1],mul(upper[2],1+iki*1.6),upper[3]]),I0(P.koshi));utsu(2,G(head),I0(P.kubi))
  a.gaze={m:G(head),eye:pt(G(head),sub(P.me,P.kubi)),span:h.J.mehaba*h.J.se*S}
- const grip2=mad(grip,axis,-.177),both=!a.free&&!e.shot&&!h.J.katate&&e.kind!=='gatekeeper'
+ let tate=null;const hada=HADA[karada(e.kind)],kb=hada&&hon.kobushi,kobu=[];if(hada&&!kb)yobu('kobushi')
+ const grip2=mad(grip,axis,-.177),both=!a.free&&!e.shot&&!h.J.katate&&e.kind!=='gatekeeper',hk=a.hikaeru
  for(const side of [-1,1]){
   const n=side<0?3:9,lead=side*(a.lead??d),hip=pt(pel,sub(J('momo',side),P.koshi))
   let foot=[side*(max(.191,P.ashi[0]*.86)+.09*windPos+.095*slip+.053*offGuard+.031*push),P.ashi[1],P.ashi[2]+lead*(.12+.205*advance-.195*windPos)]
@@ -3197,7 +3224,7 @@ function rig(a,s,h){
   let knee=hinge(hip,foot,mage,L,M1);if(a.kneel&&side!==d)knee=lerp(knee,[.189*side,.105,.116],a.kneel)
   const V=v=>vector(base,v),X=v=>pt(base,v),j=[J('momo',side),J('hiza',side),J('ashi',side)],m0=[side*.45,0,1]
   // 膝の向きは、もとの絵の開き具合に合わせる。
-  hone(n+3,X(hip),X(knee),V(mage),j[0],j[1],m0,S);hone(n+4,X(knee),X(foot),V(mage),j[1],j[2],m0,S)
+  hone(n+3,X(hip),X(knee),V(mage),j[0],j[1],m0,S,sub(X(foot),X(hip)));hone(n+4,X(knee),X(foot),V(mage),j[1],j[2],m0,S,sub(X(foot),X(hip)))
   utsu(n+5,G(axes(foot,0,-.22*pace*stepF*side+.2*push)),I0(j[2]));a.pads.push([foot[0],.078,foot[2]])
   const top=pt(upper,sub(J('kata',side),P.koshi));let palm
   if(side===d)palm=grip
@@ -3210,31 +3237,90 @@ function rig(a,s,h){
   if(both&&abs(a.lead-d)>.001)palm=lerp(grip2,grip,cl((side*a.lead+1)/2))
   // 片手で振る者は、持ち替えの真ん中で両手がそろう。
   if(h.J.katate&&!a.free&&abs((a.lead??d)-d)>.001){const u=ease(cl(1+side*a.lead));palm=side===d?lerp([side*(P.te[0]*1.05),P.te[1]*1.16,P.te[2]+.06],grip,u):lerp(palm,mad(grip,axis,-.1),u)}
+  if(hk&&side!==d)palm=hk.grip
+  const jiku=hk&&(side!==d||hk.k<.2)?hk.axis:axis
   const k=[J('kata',side),J('hiji',side),J('te',side)],U1=length(sub(k[1],k[0])),U2=length(sub(k[2],k[1])),pole=[side*.96,-1.05,-.25]
   // 届かない時は、肩から先を少し前へ出して伸びすぎを防ぐ。
   let T1=top;const far=length(sub(palm,top))-(U1+U2)*.985;if(far>0)T1=mad(top,unit(sub(palm,top)),min(far,.12))
   const elbow=hinge(T1,palm,pole,U1,U2),off=sub(k[1],lerp(k[0],k[2],.52)),p0=length(off)>.015?off:[side*.6,0,-1]
-  hone(n,X(T1),X(elbow),V(pole),k[0],k[1],p0,S);hone(n+1,X(elbow),X(palm),V(pole),k[1],k[2],p0,S)
-  const motsu=(side===d||both&&cl(1.97*push+1.9*recoil+offGuard)<.5)&&!a.noBlade
-  if(motsu){const g1=unit(vector(base,axis)),te=sub(X(palm),X(elbow));utsu(n+2,(m=>[mul(m[0],S),mul(m[1],S),mul(m[2],S),m[3]])(kumi(X(palm),g1,abs(dp(unit(te),g1))>.93?V(front):te)),kumi(k[2],front,sub(k[2],k[1])))}
+  hone(n,X(T1),X(elbow),V(pole),k[0],k[1],p0,S,sub(X(palm),X(T1)));hone(n+1,X(elbow),X(palm),V(pole),k[1],k[2],p0,S,sub(X(palm),X(T1)))
+  const motsu=(hk?side!==d||hk.k<.2:side===d||both&&cl(1.97*push+1.9*recoil+offGuard)<.5)&&!a.noBlade
+  if(motsu){const g1=unit(vector(base,jiku)),te=sub(X(palm),X(elbow));utsu(n+2,(m=>[mul(m[0],S),mul(m[1],S),mul(m[2],S),m[3]])(kumi(X(palm),g1,abs(dp(unit(te),g1))>.93?V(front):te)),kumi(k[2],front,sub(k[2],k[1])))}
   else for(let c=0;c<12;c++)rows[(n+2)*12+c]=rows[(n+1)*12+c]
+  // 元の手は手首の中へたたみ、こぶしを付ける。柄を握る時は柄の向き、空の手は親指を体の側へ（前へ向けると、握った穴が見える）。左手は左右を返す。
+  if(kb&&kb.ok){
+   const sg=-side,K=hada[3]/.194*S,o=X(palm),E=unit(sub(X(elbow),o));let x,b
+   if(motsu){b=unit(vector(base,jiku));x=mad(E,b,-dp(E,b));if(length(x)<.2)x=mad(V(front),b,-dp(V(front),b));x=unit(x)}
+   else{let F=unit(V([-side*.9,0,-.4]));if(abs(dp(F,E))>.94)F=unit(V(up));F=unit(mad(F,E,-dp(F,E)));x=add(mul(E,.787),mul(F,.617));b=add(mul(E,-.617),mul(F,.787))}
+   const z=mul(cross(x,b),sg),w=add(add(mul(x,.153*K),mul(b,-.12*K)),o),m=(v=>length(v)>.05?unit(v):z)(mad(z,E,-dp(z,E)))
+   utsu(n+2,[O,O,O,add(mul(x,.1*K),add(mul(b,-.07*K),o))],I0(k[2]))
+   kobu.push([[mul(x,K),mul(b,K),mul(z,K),o],[mul(cross(E,m),K*sg),mul(E,K),mul(m,K),w]])
+  }
+  // 門番の盾。空いた手の外側に構え、振りかぶる時は横へ開く。
+  if(side!==d&&e.kind==='gatekeeper'){const v=hon.gatekeeper_tate;if(v&&v.ok)tate={v,m:G(axes(add(palm,[side*(.03+.05*w),.05,.10]),side*(.26+w*.7),.06,-side*.10))}}
  }
- list.push({niku:h,B:rows.slice(),wash:hit*.4,fade,kao})
- if(!a.noBlade&&!e.shot){
+ list.push({niku:h,B:rows.slice(0,N0*12),wash:hit*.4,fade,kao})
+ for(const [A,B] of kobu){oku(kb);kb.at=++meshOrder;utsu(0,A,I0(O));utsu(1,B,[[-.8486,-.529,0],[.529,-.8486,0],[0,0,1],[.153,-.12,.01]]);list.push({niku:kb,B:rows.slice(0,N0*12),wash:hit*.4,fade,some:hada})}
+ if(tate){oku(tate.v);tate.v.at=++meshOrder;utsu(0,tate.m,I0(O));list.push({niku:tate.v,B:rows.slice(0,N0*12),wash:hit*.4,fade})}
+ if(!a.noBlade&&(!e.shot||hk)){
+  const [grip,axis]=hk?[hk.grip,hk.axis]:[a.grip,a.axis]
   let type=s.straw?'bokutou':e.kind==='balza'?'fire':s.bandit||s.demon?'cleaver':'sw2'
   if(s.human)type=e.kind==='senpai'?'bokutou':e.kind==='hero'?'sw3':s.old?'broom':'sw2'
   type=a.tool||s.ken||type
   const k=!a.tool&&hon[e.kind+'_ken'],[hu,na]=k&&k.ok?[1,1]:sunpou(type),m=G(frame(grip,axis,a.mune||(abs(axis[2])>.92?up:front),hu,na));a.tip=mad(a.palm,a.edge,S*1.24*na)
-  if(k&&k.ok){oku(k);k.at=++meshOrder;utsu(0,m,I0(O));list.push({niku:k,B:rows.slice(),wash:hit*.4,fade})}
+  if(k&&k.ok){oku(k);k.at=++meshOrder;utsu(0,m,I0(O));list.push({niku:k,B:rows.slice(0,N0*12),wash:hit*.4,fade})}
   else place(s.key+'blade'+type,m,()=>blade(type,s),hit*.68,fade)
  }
+}
+// 人でない者。今までの動き（creature）を描かずに走らせて関節だけを書き留め、立体の骨へ写す。
+// J.kemono の並び：m＝ひとかたまり（k の n 番目の枠、o＝立体での元の点、p＝付いている骨、g＝今までの形での付け根）
+//   Z Y＝立体での、その枠の前と上の向き（立体の爪が上を向いている時など。無ければそのまま）
+//  y＝ゆれる所（親 p の付け根 o で、y＝[速さ,ずれ,左右,上下,ひねり] だけ揺れる。親が無い時は、k の枠が ho から動いた分の u 倍だけ付いて行く）
+//  c＝二つに曲がる手足（k＝上と下、A 付け根 K 関節 B 先）／s＝しなる物の一節（k の n[0]〜n[1] 番目、A→B）
+// kemono が無い者（岩・老木）は、人と同じ15本の骨へ写す。
+function rigK(a,s,h){
+ const {base,S,hit}=a,fade=usuku(a),k=h.J.se,P=h.P,R=kiroku={};try{creature(a,s)}finally{kiroku=null}
+ const G=m=>compose(base,m),V=v=>vector(base,v),X=v=>pt(base,v),F=[],kao=h.J.fk?hyoujou(a,h):null
+ const I3=[right,up,front],m=(i,r,o,I=I3)=>{F[i]=[r,o,I];utsu(i,G(r),[...I,o])},to=(i,v)=>{const [r,o,I]=F[i],w=sub(v,o);return pt(r,[dp(I[0],w),dp(I[1],w),dp(I[2],w)])}
+ const kubi=r=>{if(!kao)return r;const v=kao.aku,i=a.hit>.1?a.hit:0;return at(r,O,.05*sin(T*1.3)*(1-v)+.05*v*sin(T*47)*(opt.soft?0:1),-.12*v+.04*sin(T*2.1)*(1-v)-.14*i,.035*sin(T*.9)+.1*i*a.d)}
+ const kusari=(i,p,A,K,B,r0,r1,end,nobi=9)=>{
+  const L=length(sub(K,A)),M1=length(sub(B,K));let top=to(p,A);const far=length(sub(end,top))-(L+M1)*.99;if(far>0)top=mad(top,unit(sub(end,top)),min(far,.22))
+   if(nobi<9&&(s.kind==="golem"||s.kind==="treant")){const w=sub(end,top),n=length(w),y=w[1]/n;if(y>.1){const q=.1+(y-.1)*.3;let f=[w[0],0,w[2]+n*.25];f=mul(unit(f),Math.sqrt(1-q*q)*n);end=add(top,[f[0],q*n,f[2]])}} // 脇がつながった大きな体は、真上に上げると脇の皮が伸びる。前へ振りかぶる形にする
+   {const w=sub(end,top),n=length(w),m=(L+M1)*nobi;if(n>m)end=mad(top,w,m/n)} // 届かない所へ腕を伸ばしきると、岩や木の肌がゴムのように伸びる。止めて、届く所までにする
+  let mage=sub(r0[1],lerp(r0[0],r1[1],.5)),q=sub(K,lerp(A,B,.5));if(length(q)<.004)q=front;mage=mad(mage,unit(q),.02) // まっすぐ伸びた時も、立ち姿と同じ側へ曲げる（反対だと、ひじがねじれる）
+  const knee=hinge(top,end,mage,L,M1);hone(i,X(top),X(knee),V(mage),A,K,q,S,sub(X(end),X(top)));hone(i+1,X(knee),X(end),V(mage),K,B,q,S,sub(X(end),X(top)))
+ }
+ let kaoHone=2
+ if(h.J.kemono){
+  let i=0;const v=q=>mul(q,k)
+  for(const q of h.J.kemono){
+   const r=R[Array.isArray(q.k)?q.k[0]:q.k],d=q.d?v(q.d):O
+   if(q.t==='y'){const [f,z,x1,y1,z1]=q.y,o=v(q.o),p=q.p==null?[right,up,front]:F[q.p][0],c=q.p==null?q.k?mad(o,sub(r[0][3],v(q.ho)),q.u):o:to(q.p,o);m(i,at([p[0],p[1],p[2],c],O,x1*sin(T*f+z),y1*sin(T*f*.83+z+1),z1*sin(T*f*1.1+z+2)),o);i++}
+   else if(q.t==='m'){
+    let w=r[q.n||0];if(q.f){kaoHone=i;w=kubi(w)}
+    let o=add(w[3],d);if(q.p!=null){const p=F[q.p][0];o=add(add(to(q.p,v(q.o)),d),q.g?sub(w[3],pt(p,q.g)):O)}
+    m(i,[w[0],w[1],w[2],o],v(q.o),q.Z&&[cross(q.Y,q.Z),q.Y,q.Z]);i++
+   }else if(q.t==='c'){kusari(i,q.p,v(q.A),v(q.K),v(q.B),r[q.n],R[q.k[1]][q.n],add(R[q.k[1]][q.n][1],d));i+=2}
+   else{const A=v(q.A),B=v(q.B),z=q.p!=null?sub(to(q.p,v(q.ne)),r[0][0]):d;hone(i,X(add(r[q.n[0]][0],z)),X(add(r[q.n[1]][1],z)),V(cross(right,sub(r[q.n[1]][1],r[q.n[0]][0]))),A,B,cross(right,sub(B,A)),S*(q.h||1));i++}
+  }
+ }else{
+  const t0=R.body[0],J=(n,j)=>[P[n][0]*j,P[n][1],P[n][2]],q=[t0[0],t0[1],t0[2],add(t0[3],[0,P.koshi[1]-.93,0])]
+  m(0,q,P.koshi);m(1,q,P.koshi);const f=kubi(R.face[0]);m(2,[f[0],f[1],f[2],to(1,P.kubi)],P.kubi)
+  for(const j of [-1,1]){
+   const n=j<0?0:1,c=n*6,g=R.armour[n],l=R.leg[n],foot=[l[1][0],l[1][1]-.112+P.ashi[1],l[1][2]]
+   kusari(3+c,1,J('kata',j),J('hiji',j),J('te',j),R.arm[n],g,g[1],1.1);for(let z=0;z<12;z++)rows[(5+c)*12+z]=rows[(4+c)*12+z]
+   kusari(6+c,0,J('momo',j),J('hiza',j),J('ashi',j),R.hip[n],l,foot);const y=R.feet[n];m(8+c,[y[0],y[1],y[2],foot],J('ashi',j))
+  }
+ }
+ a.gaze={m:G(F[kaoHone][0]),eye:X(to(kaoHone,P.me)),span:h.J.mehaba*k*S}
+ list.push({niku:h,B:rows.slice(0,(h.J.kemono?N1:N0)*12),wash:hit*.4,fade,kao})
 }
 // 自分の手。柄を握った右手を一つ作ってあり、左手は左右を返して使う。
 // b＝切っ先の向き、mune＝棟（刃の反対）の向き。ude は [右1/左-1, 柄のどこを握るか, ひじ] を手の数だけ。
 function te(kind,grip,axis,mune,ude,ma=1){
  const h=hon[kind+'_te'];if(!h){yobu(kind);return false}
  if(!h.ok||!gl||lost)return false
- try{if(!prog)init();oku(h)}catch(x){error=String(x);delete hon[kind+'_te'];return false}
+ try{if(!prog)init();if(h.J.kemono&&!kemo)initK();oku(h)}catch(x){error=String(x);delete hon[kind+'_te'];return false}
  h.at=++meshOrder
  const S=.44*ma,b=unit(axis),n=unit(mad(mune,b,-dp(mune,b))),w=[.153,-.12,.01],d0=[.529,-.8486,0]
  for(const [sg,at,elbow] of ude){
@@ -3243,7 +3329,7 @@ function te(kind,grip,axis,mune,ude,ma=1){
   // 前腕は、手首からひじへまっすぐ。ねじれは手の甲に合わせる。
   const W0=mad(mad(mad(o,x,S*w[0]),b,S*w[1]),n,S*w[2]),d=unit(sub(elbow,W0)),m=unit(mad(n,d,-dp(n,d)))
   utsu(1,[mul(cross(d,m),S*sg),mul(d,.44),mul(m,S),W0],[[-.8486,-.529,0],d0,[0,0,1],w])
-  list.push({niku:h,B:rows.slice(),wash:0,fade:1})
+  list.push({niku:h,B:rows.slice(0,N0*12),wash:0,fade:1})
  }
  return true
 }
@@ -3258,12 +3344,12 @@ function kaku(o,rimW){
  h.tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)})
  const nuru=({p,U},n,at)=>{
   gl.useProgram(p);gl.uniform4fv(U.B,o.B);gl.uniform1f(U.R,J.R*J.se);gl.uniform3fv(U.eye,eye);gl.uniform4f(U.projection,2*lens/W,2*lens/H,2*mx/W-1,1-2*my/H);gl.uniform3f(U.rim,2*rimW/W,2*rimW/H,rimW?lens/170:0)
-  gl.uniform3fv(U.sun,lit);gl.uniform3fv(U.haze,rgb(atmos));gl.uniform1f(U.mist,fog);gl.uniform1f(U.flash,opt.soft?o.wash*.32:o.wash);gl.uniform1f(U.fade,cl(o.fade));gl.uniform1i(U.iro,0);gl.uniform1i(U.muki,1)
+  gl.uniform3fv(U.sun,lit);gl.uniform3fv(U.haze,rgb(atmos));gl.uniform1f(U.mist,fog);gl.uniform1f(U.flash,opt.soft?o.wash*.32:o.wash);gl.uniform1f(U.fade,cl(o.fade,-1,1));gl.uniform1i(U.iro,0);gl.uniform1i(U.muki,1);gl.uniform3fv(U.some,o.some?o.some.slice(0,3):[1,1,1]);gl.uniform1f(U.ura,o.kao?.34:1)
   gl.uniform3f(U.ago,o.kao?o.kao.aku*.2:0,J.ago?J.ago[0]*J.se:0,J.ago?J.ago[1]*J.se:0)
   if(U.kao){gl.uniform1i(U.kao,2);gl.uniform1i(U.nagare,3);gl.uniform3fv(U.me,o.kao.me);gl.uniform3fv(U.ku,o.kao.ku);gl.uniform4fv(U.maru,J.maru);}
   gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,at*2);triangles+=n/3
  }
- nuru(prog,J.f-fk,0);if(fk)nuru(progK,fk,J.f-fk)
+ nuru(J.kemono?kemo:prog,J.f-fk,0);if(fk)nuru(J.kemono?kemoK:progK,fk,J.f-fk)
  gl.disableVertexAttribArray(4);if(J.fk){gl.disableVertexAttribArray(5);gl.disableVertexAttribArray(6)}
  gl.activeTexture(gl.TEXTURE0);gl.useProgram(program)
 }
@@ -3283,7 +3369,8 @@ function memoto(kind,v,drift,friend){
  if(!n&&e[1]&&hosoi>0&&state!=='intro'){const q=g.globalAlpha;g.globalAlpha=q*hosoi;g.drawImage(e[1],x,y,w,k);g.globalAlpha=q}
  g.restore();return true
 }
-return {te,memoto,machi:k=>!!NA[k]&&!hon[k]?.ok&&T<6&&!!gl&&!lost&&(yobu(k),true),yobu,aru,rig,kaku,reset,matsu:()=>Object.values(hon).every(h=>h.ok)}
+const ryoute=k=>{const h=hon[k];return !!h&&h.ok&&!h.J.katate&&!h.J.kemono&&k!=='gatekeeper'&&k!=='golem'&&k!=='treant'}
+return {ryoute,rigK,te,memoto,machi:k=>!!NA[k]&&!hon[k]?.ok&&T<6&&!!gl&&!lost&&(yobu(k),true),yobu,aru,rig,kaku,reset,matsu:()=>Object.values(hon).every(h=>h.ok)}
 })()
 // 敵と手元を同じ視点に置く。敵の武器が通過する交点に自分の刀を運ぶ。
 let guard=null,attack=null,cameraKick=null
@@ -3829,7 +3916,10 @@ function triumph(){
   foe.axis=unit(lerp(foe.axis,[.68,-.184,.708],v))
  }
  if(dragon){foe.base=axes([-.66-.87*v,rise+.66*v,-3.174-4.745*v],-1.38+v*3.59,-.486*v,.297*v,shrink);foe.foot=project([-.66-.87*v,0,-3.174-4.745*v])}
+ // 足もとの影は、後ろの赤い丸には乗せない。
+ g.save();g.beginPath();g.rect(-9,-9,W+18,H+18);g.arc(M,H*.393,149,0,tau);g.clip('evenodd')
  for(let a of [foe,you]){renderActor(a);shadow(a)}
+ g.restore()
  draw()
  if(t>=.884&&t<1.391){
   let [X,Y]=project(pt(you.base,you.grip)),k=cl((t-.884)/.507),r=14+52*ease(k)
@@ -4590,7 +4680,7 @@ function newrun(i=0,mode='hon',nan=db.nan??2){kazoe('asobu');p={i,mode,nan,nanMi
 // 出番の近い者から順に、一こまに一人ずつ形を作る。
 let warmList=[]
 function warmFor(i){
- Forge.yobu(chapters[i]?.[4]);Forge.yobu('genzo_wakai');if(p)Forge.yobu(hero());if(sides[i])Forge.yobu(sides[i][4])
+ Forge.yobu(chapters[i]?.[4]);Forge.yobu('genzo_wakai');if(p)Forge.yobu(hero());if(sides[i])Forge.yobu(sides[i][4]);if(i===8)Forge.yobu('demonlord');if(i===15)Forge.yobu('hero')
  const c=chapters[i];if(!c)return
  warmList=[]
  if(c[4]&&c[4]!=='iwa')warmList.push([c[4],true,0])
@@ -8209,7 +8299,7 @@ function recall(){
 }
 function ending(){
  p.step='ending';save()
- img('haikei/outskirts');motsu='';deaiKen='shounen';warmList=[['narazu',true,0],['genzo',true,0],['boy',true,0]]
+ img('haikei/outskirts');Forge.yobu('genzo');motsu='';deaiKen='shounen';warmList=[['narazu',true,0],['genzo',true,0],['boy',true,0]]
  const start=()=>{motsu='';go('ending');seen=0;cutAt=-9;deaiDan=0;nigeruAt=-1;shinzoAt=0;skipButton(()=>{$('#skip')?.remove();fx=[];t=max(t,deaiToki.kage-.2);deaiDan=deaiKoto.findIndex(k=>k[0]>=deaiToki.kage-.2)})}
  if(!opt.story&&!recalling)return start()
  go('story')
