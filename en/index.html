@@ -1,7 +1,7 @@
 <!doctype html><html lang="en" data-en="/"><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Genzo the Hungry Swordsman</title><meta name="description" content="A sword game you can play one-handed, right in your browser. Strike the red marks, parry the blue ones, and when the kanji 一閃 appears, cut first. Sixteen chapters, a lot of dango, and quickdraw duels against other players, their past records, or the dojo."><meta property="og:type" content="website"><meta property="og:site_name" content="Genzo the Hungry Swordsman"><meta property="og:locale" content="en_US"><meta property="og:title" content="Genzo the Hungry Swordsman"><meta property="og:description" content="A sword game you can play one-handed, right in your browser. Strike the red marks, parry the blue ones, and when the kanji 一閃 appears, cut first. Sixteen chapters, a lot of dango, and quickdraw duels against other players, their past records, or the dojo."><meta property="og:url" content="https://issen.kailab.co.jp/en/"><meta property="og:image" content="https://issen.kailab.co.jp/shoukai_iai_en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://issen.kailab.co.jp/en/"><link rel="alternate" hreflang="ja" href="https://issen.kailab.co.jp/"><link rel="alternate" hreflang="en" href="https://issen.kailab.co.jp/en/"><link rel="alternate" hreflang="x-default" href="https://issen.kailab.co.jp/en/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Genzo the Hungry Swordsman","alternateName":"一閃　源蔵旅日記","url":"https://issen.kailab.co.jp/en/","image":"https://issen.kailab.co.jp/shoukai_iai_en.jpg","description":"A sword game you can play one-handed, right in your browser. Strike the red marks, parry the blue ones, and when the kanji 一閃 appears, cut first. Sixteen chapters, a lot of dango, and quickdraw duels against other players, their past records, or the dojo.","inLanguage":["ja","en"],"gamePlatform":"Web browser","author":{"@type":"Organization","name":"KAI Lab","url":"https://kailab.co.jp/"}}</script><script id="gengo_hajime">/* 開いた人の言葉で始める。?lang=en か ?lang=ja が先、次に前に選んだ方、次に端末の言葉。#go= は、前の住所で選んだ言葉（78_hikkoshi.js）。英語の時にホーム画面へ置いた人が、後で日本語を選んだ時は、日本語の頁へ */(function(h,l,q,s,g){q=/[?&]lang=(en|ja)\b/.exec(l.search);try{s=localStorage.getItem('issen.lang');if(s!=='en'&&s!=='ja'&&(g=/[#&]go=(en|ja)\b/.exec(l.hash)))localStorage.setItem('issen.lang',s=g[1])}catch(e){}if(s==='ja'&&!q&&h.lang==='en'&&h.dataset.en&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)return l.replace(h.dataset.en+l.search+l.hash);if(s!=='en'&&s!=='ja')s=/bot|crawl|spider|preview/i.test(navigator.userAgent)||/^ja/i.test(navigator.language||'ja')?'ja':'en';s=q?q[1]:h.lang==='en'?'en':s;if(s==='en'){if(h.lang!=='en'&&h.dataset.en)try{history.replaceState(null,'',h.dataset.en+'en/'+l.search+l.hash)}catch(e){}h.lang='en';document.title="Genzo the Hungry Swordsman"}else h.lang='ja'})(document.documentElement,location)</script><link rel="manifest" href="en/manifest.webmanifest"><link rel="apple-touch-icon" href="sozai/shirushi180.png"><link rel="icon" href="sozai/shirushi192.png"><meta name="author" content="KAI Lab"><meta name="theme-color" content="#10151c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Genzo">
 <style>
-@font-face{font-family:f;src:url(ji/fude.woff2?rev=d417d61d);font-display:swap}
-@font-face{font-family:h;src:url(ji/honbun.woff2?rev=c7da97bb);font-display:swap}
+@font-face{font-family:f;src:url(ji/fude.woff2?rev=747aeb51);font-display:swap}
+@font-face{font-family:h;src:url(ji/honbun.woff2?rev=180395a8);font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;display:grid;place-items:center;background:#10151c url(sozai/nuno.webp);height:100dvh;color:#261c17;font:16px h,serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -4314,8 +4314,11 @@ function spar(path,from=0){
  if(path==='iai'){focus();if(iaiBest===Infinity){wait=max(wait,2.8);effect('say',M,H*.62,2,{text:'「一閃」の字が出たら、触る'})}}
  else if(path==='duel')fight()
  else road()
- if(path==='hate'&&hateKara&&!db.hate)effect('say',M,H*.79,2.6,{text:'赤い「！」をなぞって斬る'})
+ // 動画から来た、はじめての人の一回目だけ。一人目を斬るまで、八秒までは相手が待つ。始めた時に印を残し、終わり方に関わらず二度は待たない。
+ const hajimete=path==='hate'&&hateKara&&!db.hate;hateHatsu=hajimete&&!db.hateMatta;hateMatsu=hateHatsu?8:0;if(hajimete)hateOshie();if(hateHatsu){db.hateMatta=1;save()}
 }
+let hateHatsu=false,hateMatsu=0
+const hateOshie=()=>effect('say',M,H*.79,2.6,{text:'赤い「！」をなぞって斬る'})
 // 果てなし斬り。五十人ごとに場所と剣が替わり、百人ごとに傷が一つ治る。
 const hateMichi=[0,1,2,4,5,6,7,8,9,10,11,12,14,15]
 function hateNext(){
@@ -4327,9 +4330,10 @@ function hateNext(){
  effect('fuda',M,max(84+safeTop,H*.108),1.9,{text});Sound.fire('equip')
 }
 function hateResult(){
- const n=p.nin+kills,best=n>(db.hate||0),kiroku=n&&hateKippu?{nin:n,ten:p.score,kippu:hateKippu}:null;db.hate=max(n,db.hate||0);if(kiroku&&n>(db.mei?.hate||0)&&n>=(hateNokori()?.nin||0))db.hateNokori={...kiroku,at:Date.now()};save();azukeru()
+ const n=p.score||p.michi?.uchi?p.nin+kills:0,yowai=hateHatsu&&n<30,best=n>(db.hate||0),kiroku=n&&hateKippu?{nin:n,ten:p.score,kippu:hateKippu}:null;db.hate=max(n,db.hate||0);if(kiroku&&n>(db.mei?.hate||0)&&n>=(hateNokori()?.nin||0))db.hateNokori={...kiroku,at:Date.now()};save();azukeru()
  const a=paper(L`${n}人斬り`,'<p>'+(best?L('自己最多！'):L`自己最多 ${db.hate} 人`)+'<br>'+L`${p.score} 点`+'</p>'+michiText()+(n&&!kiroku?'<small>'+L('通信できなかったため、この回は全国の順位に出せません。')+'</small>':''),true)
- nav(a,[kiroku&&['全国の順位に出す',()=>hateDasu(kiroku),best?'main':''],['もう一度',()=>spar('hate',hateFrom),kiroku&&best?'':'main'],n>0&&Miseru.hate(n)]);nav(a,[['試し斬りへ',()=>{title();tryIt()}],['題へ戻る',title]],true)
+ const dasu=kiroku&&['全国の順位に出す',()=>hateDasu(kiroku),best&&!yowai?'main':''],mou=['もう一度',()=>spar('hate',hateFrom),kiroku&&best&&!yowai?'':'main']
+ nav(a,[...yowai?[mou,dasu]:[dasu,mou],n>0&&Miseru.hate(n)]);nav(a,[['試し斬りへ',()=>{title();tryIt()}],['題へ戻る',title]],true)
 }
 function trialBoss(){
  if(trial==='iai')return spot
@@ -5050,10 +5054,18 @@ function breathe(e){
  }
 }
 let mureT=0
+// はじめての人の一組目。輪と構えを止めて待ち、やり方の一行も出したままにする。
+function matasu(live,dt){
+ if(kills||p.nin){hateMatsu=0;return}
+ const tomo=live.filter(e=>e.active&&t-e.cue>.41)
+ if(tomo.length){hateMatsu-=dt;for(const e of tomo)e.cue+=dt;for(const e of live)if(e.hajime!==undefined)e.hajime+=dt}
+ const v=fx.find(e=>e.k==='say');if(v)v.a=min(v.a,v.life*.6);else hateOshie()
+}
 function swarmStep(){
  for(let j=en.length-1;j>=0;j--)if(en[j].dead!==undefined&&t-en[j].dead>=.573)en.splice(j,1)
- const dt=cl(t-mureT,0,.05);mureT=t
+ const sa=cl(t-mureT,0,.08),dt=min(sa,.05);mureT=t
  const live=en.filter(e=>e.dead===undefined),head=live[0]
+ if(trial==='hate'&&hateMatsu>0&&!paused)matasu(live,sa)
  if(!head){
   if(!queue.length){if(!en.length&&Shukou.closed())return roadEnd();return}
   if(t<next)return
@@ -5371,6 +5383,7 @@ function karaburi(h){
  const near=(e,r)=>hypot(e.cx-h.x,e.cy-h.y)<r
  if(T-h.at>.35||h.x<14||h.x>W-14||h.y>H*.86)return
  if(state==='road'){
+  if(trial==='hate'&&hateMatsu>0)return
   if(en.some(e=>e.dead!==undefined&&t-e.dead<.4||e.dead===undefined&&!e.called&&e.at+e.run*hiBasho-t<.25||e.hata&&near(e,60)))return
   if(h.sky)return
   const live=en.some(e=>e.active)
