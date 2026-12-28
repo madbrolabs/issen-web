@@ -3002,6 +3002,11 @@ function dragon(a,s,Rig){
 // 骨：0腰 1胸 2頭／左から順に 3上腕 4前腕 5手 6もも 7すね 8足／右は 9〜14。
 const Nikutai=(()=>{
 const NA={"arena":"83a6dd5f","balza":"866c4d05","crab":"4a906417","demonlord":"dde49e33","garam":"0acb777a","gatekeeper":"39843532","genzo_houki":"70ef1faf","genzo_wakai":"8edf49ce","ghost":"e0f4332f","goblin":"fa99572b","golem":"5ec2fca1","hei_odoroki":"e84f080b","hero":"43779701","kasa":"20ed2cf4","kobushi":"4d219cb5","narazu":"b91851e9","narazu_warau":"8cd1334c","senpai":"2067bfc1","treant":"c5b50860","voiddragon":"53c29d2a","wolf":"c7b71d67"},hon={},dame={},N0=15,N1=30
+// 通信を軽くした写し（karuku.py が katachi/ から作る）。絵の形が新しいので、開けない古い端末は元の katachi/ を読む。
+const NK={"arena":"502f16d8","balza":"4546aebc","crab":"a336b66d","demonlord":"e3b33d81","garam":"b2096c8d","gatekeeper":"1479094d","genzo_houki":"b9158aa6","genzo_wakai":"b1ea3610","ghost":"4e08cd0b","goblin":"5a693e2a","golem":"89569253","hei_odoroki":"5f80fe44","hero":"ac387cda","kasa":"ae8939df","kobushi":"ba980f63","narazu":"2d684128","narazu_warau":"a1a3c36b","senpai":"d35cd815","treant":"e17c6bd2","voiddragon":"5c8a7499","wolf":"e38982bd"},matteru=new Set
+let karui // まだ分からない間は undefined
+{const i=new Image,s=v=>{if(karui!==undefined)return;karui=v;const m=[...matteru];matteru.clear();m.forEach(yobu)}
+i.onload=()=>s(i.naturalWidth===16);i.onerror=()=>s(false);setTimeout(()=>s(false),5000);i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAJgAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAEAAAABAAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBIAAAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAALm1kYXQSAAoIOAz/2kBDQaQyGBrCYuTmGGGBQAAAdX1ZvcypPjD7xUruxA=='}
 let prog,progK,kemo,kemoK,rows=new Float32Array(N1*12)
 // 表情の絵の並び（katachi を作る kao.py と同じ順）
 // 指のそろったこぶし（katachi/kobushi.js）を、元の手と取り替える人。[手の色の倍率 赤,緑,青, こぶしの真ん中から手首まで]（kobushi.py が出す）
@@ -3073,23 +3078,38 @@ function yobu(kind){
  kind=karada(kind);if(!NA[kind])return
  if(HADA[kind])yobu('kobushi')
  if(hon[kind]){for(const j of tomo(kind))dekita(tsukau(hon[j]),j);return}
+ if(karui===undefined){matteru.add(kind);return}
  katazuke();hon[kind]=tsukau({});const s=document.createElement('script')
- s.src='katachi/'+kind+'.js?rev='+NA[kind];s.onerror=()=>{s.remove();const h=hon[kind];if(!h)return;h.again=(h.again||0)+1;setTimeout(()=>{if(hon[kind]!==h)return;delete hon[kind];if(h.again<4){yobu(kind);if(hon[kind])hon[kind].again=h.again}},h.again<4?3000:60000)}
+ s.src=karui&&NK[kind]?'karui/'+kind+'.js?rev='+NK[kind]:'katachi/'+kind+'.js?rev='+NA[kind];s.onerror=()=>{s.remove();const h=hon[kind];if(!h)return;h.again=(h.again||0)+1;setTimeout(()=>{if(hon[kind]!==h)return;delete hon[kind];if(h.again<4){yobu(kind);if(hon[kind])hon[kind].again=h.again}},h.again<4?3000:60000)}
  s.onload=()=>s.remove();document.head.append(s)
 }
 function ireru(kind,J,ten,iro,muki,me,ks){
- const s=atob(ten),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i)
- const k=J.se,hb=J.fk?32:24,h={J,hb,at:hon[kind]?.at||++meshOrder,ima:performance.now(),ten:u.subarray(0,J.n*hb),sumi:u.slice(J.n*hb)},v=n=>mul(J[n],k)
+ const s=atob(ten),hb=J.fk?32:24;let u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i)
+ if(J.oru)u=hodoku(u,J.n,hb)
+ const k=J.se,h={J,hb,at:hon[kind]?.at||++meshOrder,ima:performance.now(),ten:u.subarray(0,J.n*hb),sumi:u.slice(J.n*hb)},v=n=>mul(J[n],k)
  h.P={};if(!J.ken)for(const n of ['koshi','mune','kubi','kata','hiji','te','momo','hiza','ashi','me'])if(J[n])h.P[n]=v(n)
  h.moto=[iro,muki,...ks||[]];h.me=(me||[]).map(yomu);if(hon[kind])otosu(hon[kind]);hon[kind]=h;junbi(h,kind);katazuke(5)
 }
-const yomu=d=>{const i=new Image;i.src='data:image/webp;base64,'+d;return i}
+const yomu=d=>{const i=new Image;i.src='data:image/'+(d[0]==='U'?'webp':'avif')+';base64,'+d;return i}
+// 点を列ごとに分け、前の点との差にして縮めた形を、元の並びへ戻す（karuku.py の tatamu の逆）。
+function hodoku(z,n,hb){
+ const m=(z.length-n*hb)/2,o=new Uint8Array(n*hb+m*2);let q=0
+ for(let c=0;c<hb;){
+  const w=c<12||c>23&&c<28?2:1;let p=0
+  for(let i=0,k=c;i<n;i++,k+=hb){const x=w===2?z[q+i]|z[q+n+i]<<8:z[q+i];p+=x>>1^-(x&1);o[k]=p;if(w===2)o[k+1]=p>>8}
+  q+=n*w;c+=w
+ }
+ let g=0;for(let i=0,k=n*hb;i<m;i++,k+=2){const d=z[q+i]|z[q+m+i]<<8,x=g-d;if(!d)g++;o[k]=x;o[k+1]=x>>8}
+ return o
+}
 // 絵を開く。GPU へ渡した後は手放し（oku）、また要る時に開き直す。
 // ok＝一度は開けた（目元の絵はいつでも出せる）。aki＝体の絵を開いている途中。
 function junbi(h,kind){
  h.aki=true;h.e=h.moto.map(yomu)
- Promise.all([...h.e,...h.me].map(i=>i.decode())).then(function tateru(){if(NIRAMI.includes(state)&&!paused)return void setTimeout(tateru,100);h.ok=true;h.aki=false;delete dame[kind];lastView=-1}).catch(()=>{if((dame[kind]=(dame[kind]||0)+1)>3){delete NA[kind];delete hon[kind]}else setTimeout(()=>{if(hon[kind]===h){h.me=h.me.map(i=>{const j=new Image;j.src=i.src;return j});junbi(h,kind)}},3000)})
+ Promise.all([...h.e,...h.me].map(i=>i.decode())).then(function tateru(){if(NIRAMI.includes(state)&&!paused)return void setTimeout(tateru,100);h.ok=true;h.aki=false;delete dame[kind];lastView=-1}).catch(()=>{if(hon[kind]!==h)return;if((dame[kind]=(dame[kind]||0)+1)>(h.J.oru?1:3)){delete dame[kind];delete hon[kind];if(h.J.oru)moto(kind);else delete NA[kind]}else setTimeout(()=>{if(hon[kind]===h){h.me=h.me.map(i=>{const j=new Image;j.src=i.src;return j});junbi(h,kind)}},3000)})
 }
+// 軽い写しの絵を開けない時は、元の絵を読み直す。刀や手だけの時は、持ち主ごと。
+function moto(kind){karui=false;const o=NA[kind]?kind:kind.replace(/_[a-z]+$/,'');for(const j of tomo(o)){otosu(hon[j]);delete hon[j]}yobu(o)}
 // すぐ描けるか。絵を手放した後なら、開き直して待つ。
 const dekita=(h,kind)=>{if(h?.ok&&!h.vbo&&!h.e)junbi(h,kind);return !!h?.ok&&!h.aki}
 window.Niku={ireru}
@@ -3405,7 +3425,7 @@ function memoto(kind,v,drift,friend){
  g.restore();return true
 }
 const ryoute=k=>{const h=hon[k];return !!h&&h.ok&&!h.J.katate&&!h.J.kemono&&k!=='gatekeeper'&&k!=='golem'&&k!=='treant'}
-return {mae,ryoute,rigK,te,memoto,machi:k=>!!NA[k]&&!dekita(hon[k],k)&&t<6&&!!gl&&!lost&&(yobu(k),true),mada:k=>{const h=hon[karada(k)];return !!NA[karada(k)]&&!!h?.ok&&!h.vbo},yobu,aru,rig,kaku,reset,matsu:()=>Object.values(hon).every(h=>h.ok&&!h.aki)}
+return {mae,ryoute,rigK,te,memoto,machi:k=>!!NA[k]&&!dekita(hon[k],k)&&t<6&&!!gl&&!lost&&(yobu(k),true),mada:k=>{const h=hon[karada(k)];return !!NA[karada(k)]&&!!h?.ok&&!h.vbo},yobu,aru,rig,kaku,reset,matsu:()=>karui!==undefined&&Object.values(hon).every(h=>h.ok&&!h.aki)}
 })()
 // 敵と手元を同じ視点に置く。敵の武器が通過する交点に自分の刀を運ぶ。
 let guard=null,attack=null,cameraKick=null
