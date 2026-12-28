@@ -4759,11 +4759,12 @@ function tryIt(){
  nav(a,[['三十人斬り',()=>spar('rush'),'main'],['果てなし斬り',()=>spar('hate')],['大将と打ち合う',()=>spar('duel')],['居合の稽古',()=>spar('iai')]],true)
  nav(a,[['題へ戻る',title]])
 }
+// from＝hateMichi の何番目から始めるか。-1 は、巡る道に無い峠から始めて、次の港へ続ける
 let hateFrom=0
 function spar(path,from=0){
  kazoe('asobu');practice=true;side=false;trial=path;boss=null
  p={i:path==='iai'?14:4,mode:'hon',days:0,hurt:0,stock:0,score:0,times:[],step:'road',phase:0,used:false,damaged:false,art:false,visited:true,cores:0,marks:[],fresh:false}
- if(path==='hate')hateHajime(),hateFrom=from,Object.assign(p,{i:hateMichi[from],nin:0,men:from,fresh:true})
+ if(path==='hate')hateHajime(),hateFrom=from,Object.assign(p,{i:from<0?3:hateMichi[from],nin:0,men:from<0?2:from,fresh:true})
  loadChapter()
  if(path==='iai'){focus();if(iaiBest===Infinity){wait=max(wait,2.8);effect('say',M,H*.62,2,{text:'「一閃」の字が出たら、触る'})}}
  else if(path==='duel')fight()
@@ -4783,8 +4784,10 @@ function hateNext(){
  en=[];queue=[];next=t+.35;planWaves(50);flash=.4
  effect('fuda',M,max(84+safeTop,H*.108),1.9,{text});Sound.fire('equip')
 }
+// 自分で斬った人数。見せる数と記録はこれ。p.nin+kills は通り過ぎた数で、進みと難しさに使う。
+const hateNin=()=>p.nin+kills-(p.nuketa||0)
 function hateResult(){
- const n=p.score||p.michi?.uchi?p.nin+kills:0,yowai=hateHatsu&&n<30,best=n>(db.hate||0),kiroku=n&&hateKippu?{nin:n,ten:p.score,kippu:hateKippu}:null;db.hate=max(n,db.hate||0);if(kiroku&&n>(db.mei?.hate||0)&&n>=(hateNokori()?.nin||0))db.hateNokori={...kiroku,at:Date.now()};save();azukeru()
+ const n=hateNin(),yowai=hateHatsu&&n<30,best=n>(db.hate||0),kiroku=n&&hateKippu?{nin:n,ten:p.score,kippu:hateKippu}:null;db.hate=max(n,db.hate||0);if(kiroku&&n>(db.mei?.hate||0)&&n>=(hateNokori()?.nin||0))db.hateNokori={...kiroku,at:Date.now()};save();azukeru()
  const a=paper(L`${n}人斬り`,'<p>'+(best?L('自己最多！'):L`自己最多 ${db.hate} 人`)+'<br>'+L`${p.score} 点`+'</p>'+michiText()+(n&&!kiroku?'<small>'+L('通信できなかったため、この回は全国の順位に出せません。')+'</small>':''),true)
  const dasu=kiroku&&['全国の順位に出す',()=>hateDasu(kiroku),best&&!yowai?'main':''],mou=['もう一度',()=>spar('hate',hateFrom),kiroku&&best&&!yowai?'':'main']
  nav(a,[...yowai?[mou,dasu]:[dasu,mou],n>0&&Miseru.hate(n)]);nav(a,[['試し斬りへ',()=>{title();tryIt()}],['題へ戻る',title]],true)
@@ -5070,8 +5073,9 @@ function michiText(){
  const m=p.michi;if(!m?.uchi)return ''
  return '<p><small>'+L`芯 ${Math.round(m.shin/m.uchi*100)}％　最長 ${m.ren} 連`+(m.kata?L`　形斬り ${m.kata} 回`:'')+(p.yurusu?.[p.i]?L`　見逃し ${p.yurusu[p.i]} 人`:'')+'</small></p>'
 }
+// 倒れた数は、道中の進み・難しさ・傷の治りに使う。果てなし斬りの「○人斬り」には、こちらを斬って抜けた者と、見逃した者を入れない。
 function fell(e,ok){
- if(!e.machi)kills++
+ if(!e.machi){kills++;if(trial==='hate'&&(!ok||e.saru))p.nuketa=(p.nuketa||0)+1}
  if(e.horde&&!queue.length&&!en.some(v=>v.dead===undefined))Shukou.close()
 }
 // 前に倒れた所では、少しだけ相手がゆっくり見える。
@@ -6566,7 +6570,7 @@ function paintNami(){
 }
 function clear(){duel=null;tama=[];nami=null;slowUntil=closing=-1}
 // 道中の締め。最後の一人が倒れる間をゆっくり見せる。
-function close(){closing=T+1.55;if(trial==='hate')warmFor(hateMichi[(p.men+1)%hateMichi.length]);slow(.62);effect('shime',M,H*.4,1.3,{n:trial==='hate'?p.nin+kills:kills});Sound.fire('shime');buzz([20,40,60])}
+function close(){closing=T+1.55;if(trial==='hate')warmFor(hateMichi[(p.men+1)%hateMichi.length]);slow(.62);effect('shime',M,H*.4,1.3,{n:trial==='hate'?hateNin():kills});Sound.fire('shime');buzz([20,40,60])}
 const closed=()=>T>=closing
 function repair(e){if(e.barrage){e.barrage=0;e.busy=false;e.shot=false;e.block=false;e.loaded=0}}
 return {machiIreru,machiYokeru,morau,yama,mazeru,mahou,duelBusy,duelSafe,duelTick,duelTouch,sweep,close,closed,choose,places,dress,basho,announce,okure,extra,release,newStroke,trace,halt,catches,touching,reach,after,lift,pace,tick,begin,volley,guide,under,over,drawTama,paintFx,paintNami,clear,repair,slow,fits,off,list:()=>tama,busy:()=>!!nami}
@@ -7459,7 +7463,7 @@ function hud(){
  if(state==='road'){
   local(61,bottom,-.032,()=>{
    bladeInk(0,0,100,31,'#10131ddb')
-   txt(trial==='hate'?L`${p.nin+kills} 人`:L`${kills} ／ ${total}`,0,-2,15.2,white,'h',0,92)
+   txt(trial==='hate'?L`${hateNin()} 人`:L`${kills} ／ ${total}`,0,-2,15.2,white,'h',0,92)
    for(let i=0;i<total;i++)line(-33+67*i/total,10,-33+67*(i+.78)/total,10,i<kills?gold:'#736858',1.8)
   })
  }
