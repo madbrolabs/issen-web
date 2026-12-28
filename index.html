@@ -1,4 +1,24 @@
-<!doctype html><html lang="ja" data-en="/"><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>一閃　源蔵旅日記</title><meta name="description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:type" content="website"><meta property="og:site_name" content="一閃　源蔵旅日記"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="一閃　源蔵旅日記"><meta property="og:description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:url" content="https://issen.kailab.co.jp/"><meta property="og:image" content="https://issen.kailab.co.jp/shoukai_iai.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://issen.kailab.co.jp/"><link rel="alternate" hreflang="ja" href="https://issen.kailab.co.jp/"><link rel="alternate" hreflang="en" href="https://issen.kailab.co.jp/en/"><link rel="alternate" hreflang="x-default" href="https://issen.kailab.co.jp/en/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"一閃　源蔵旅日記","alternateName":"Genzo the Hungry Swordsman","url":"https://issen.kailab.co.jp/","image":"https://issen.kailab.co.jp/shoukai_iai.jpg","description":"触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。","inLanguage":["ja","en"],"gamePlatform":"Web browser","author":{"@type":"Organization","name":"KAI Lab","url":"https://kailab.co.jp/"}}</script><script id="gengo_hajime">/* 開いた人の言葉で始める。?lang=en か ?lang=ja が先、次に前に選んだ方、次に端末の言葉。#go= は、前の住所で選んだ言葉（78_hikkoshi.js）。英語の時にホーム画面へ置いた人が、後で日本語を選んだ時は、日本語の頁へ */(function(h,l,q,s,g){q=/[?&]lang=(en|ja)\b/.exec(l.search);try{s=localStorage.getItem('issen.lang');if(s!=='en'&&s!=='ja'&&(g=/[#&]go=(en|ja)\b/.exec(l.hash)))localStorage.setItem('issen.lang',s=g[1])}catch(e){}if(s==='ja'&&!q&&h.lang==='en'&&h.dataset.en&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)return l.replace(h.dataset.en+l.search+l.hash);if(s!=='en'&&s!=='ja')s=/bot|crawl|spider|preview/i.test(navigator.userAgent)||/^ja/i.test(navigator.language||'ja')?'ja':'en';s=q?q[1]:h.lang==='en'?'en':s;if(s==='en'){if(h.lang!=='en'&&h.dataset.en)try{history.replaceState(null,'',h.dataset.en+'en/'+l.search+l.hash)}catch(e){}h.lang='en';document.title="Genzo the Hungry Swordsman"}else h.lang='ja'})(document.documentElement,location)</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="sozai/shirushi180.png"><link rel="icon" href="sozai/shirushi192.png"><meta name="author" content="KAI Lab"><meta name="theme-color" content="#10151c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="源蔵旅日記">
+<!doctype html><html lang="ja" data-en="/"><meta charset="utf-8"><script id="yoru">((w,l,h,SAKI,MAE,KIGEN,HAYASA,OSOKU)=>{try{
+ const K='issen.astra.3.mawari',d=document
+ // 戻った時は、入口の紙を二度見せない
+ const kakusu=()=>{const s=d.createElement('style');s.textContent='#entry{visibility:hidden}';d.head.append(s)}
+ if(/[#&]mawari=/.test(l.hash))return kakusu()
+ if(Date.now()>Date.parse(KIGEN)||l.origin+'/'!==SAKI||w.top!==w||l.hash||!/^(\?lang=(en|ja))?$/.test(l.search)||navigator.onLine===false||navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||/bot|crawl|spider|preview/i.test(navigator.userAgent))return
+ const oku=v=>{try{localStorage.setItem(K,v);return localStorage.getItem(K)===v}catch{return false}},v=localStorage.getItem(K)||'x0',n=+(/^[my](\d)/.exec(v)||[])[1]||0,x=+(/^x(\d)/.exec(v)||[])[1]||0
+ if(v[0]==='y'){kakusu();return void oku('m'+n+'-')}
+ if(v==='1'||n>2||!oku(v[0]==='x'?'x'+Math.min(9,x+1):v))return
+ const fuda=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b+256).toString(16).slice(1)).join(''),yame=new AbortController
+ let owa=false,itta=false,dasu=null
+ const kimeru=ok=>{
+  if(owa)return;owa=true;clearTimeout(t)
+  if(!ok||!oku('m'+(n+1)+'-'+fuda)){yame.abort();return dasu?.()}
+  itta=true;h.style.visibility='hidden';h.style.colorScheme='dark';l.replace(MAE+'watasu.html#'+fuda+(/^\/en(\/|$)/.test(l.pathname)?'/en/':'/')+l.search)
+  setTimeout(()=>{w.stop();if(!dasu){oku('y'+(n+1));return l.reload()}itta=false;h.style.visibility=h.style.colorScheme='';dasu(true)},2000)
+ }
+ const t=setTimeout(kimeru,x===3?OSOKU:HAYASA)
+ fetch(MAE+'watasu.html',{cache:'no-store',signal:yame.signal}).then(r=>r.ok?r.text():'').then(s=>kimeru(s.includes('id="watasu"'))).catch(()=>kimeru())
+ w.YORU=f=>{if(x>3)kimeru();if(owa&&!itta)f();else dasu=f}
+}catch{}})(window,location,document.documentElement,'https://issen.kailab.co.jp/','https://madbrolabs.github.io/issen-genzo/','2027-03-31T23:59:59+09:00',500,1500)</script><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>一閃　源蔵旅日記</title><meta name="description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:type" content="website"><meta property="og:site_name" content="一閃　源蔵旅日記"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="一閃　源蔵旅日記"><meta property="og:description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:url" content="https://issen.kailab.co.jp/"><meta property="og:image" content="https://issen.kailab.co.jp/shoukai_iai.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://issen.kailab.co.jp/"><link rel="alternate" hreflang="ja" href="https://issen.kailab.co.jp/"><link rel="alternate" hreflang="en" href="https://issen.kailab.co.jp/en/"><link rel="alternate" hreflang="x-default" href="https://issen.kailab.co.jp/en/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"一閃　源蔵旅日記","alternateName":"Genzo the Hungry Swordsman","url":"https://issen.kailab.co.jp/","image":"https://issen.kailab.co.jp/shoukai_iai.jpg","description":"触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。","inLanguage":["ja","en"],"gamePlatform":"Web browser","author":{"@type":"Organization","name":"KAI Lab","url":"https://kailab.co.jp/"}}</script><script id="gengo_hajime">/* 開いた人の言葉で始める。?lang=en か ?lang=ja が先、次に前に選んだ方、次に端末の言葉。#go= は、前の住所で選んだ言葉（78_hikkoshi.js）。英語の時にホーム画面へ置いた人が、後で日本語を選んだ時は、日本語の頁へ */(function(h,l,q,s,g){q=/[?&]lang=(en|ja)\b/.exec(l.search);try{s=localStorage.getItem('issen.lang');if(s!=='en'&&s!=='ja'&&(g=/[#&]go=(en|ja)\b/.exec(l.hash)))localStorage.setItem('issen.lang',s=g[1])}catch(e){}if(s==='ja'&&!q&&h.lang==='en'&&h.dataset.en&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)return l.replace(h.dataset.en+l.search+l.hash);if(s!=='en'&&s!=='ja')s=/bot|crawl|spider|preview/i.test(navigator.userAgent)||/^ja/i.test(navigator.language||'ja')?'ja':'en';s=q?q[1]:h.lang==='en'?'en':s;if(s==='en'){if(h.lang!=='en'&&h.dataset.en)try{history.replaceState(null,'',h.dataset.en+'en/'+l.search+l.hash)}catch(e){}h.lang='en';document.title="Genzo the Hungry Swordsman"}else h.lang='ja'})(document.documentElement,location)</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="sozai/shirushi180.png"><link rel="icon" href="sozai/shirushi192.png"><meta name="author" content="KAI Lab"><meta name="theme-color" content="#10151c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="源蔵旅日記">
 <style>
 @font-face{font-family:f;src:url(ji/fude.woff2?rev=1fb03330);font-display:swap}
 @font-face{font-family:h;src:url(ji/honbun.woff2?rev=1610941c);font-display:swap}
@@ -966,7 +986,7 @@ const eigoJi={
   '居合の対戦で勝った。':`I won a Quickdraw Duel.`,
   'いま{0}。':` I'm {0} now.`,
   '次の相手、待ってます。':` Who's next?`,
-  // ---- 78 前の住所からの引っ越し ----
+  // ---- 73・78 前の住所の旅・別の端末の旅と合わせる ----
   '旅の続き':`Your Saved Journey`,
   '前のアドレスで続ける':`Continue on the Old Site`,
   '<p>前のアドレスの旅を読めませんでした。旅は前のアドレスに残っています。</p>':`<p>We couldn't load your journey from the game's old address. It is still saved there.</p>`,
@@ -975,10 +995,31 @@ const eigoJi={
   '今のアドレスの旅：{0}':`This web address: {0}`,
   '一周した後':`Journey finished`,
   'はじめたばかり':`Just started`,
-  '残せるのは片方だけです。選ばなかった旅は、旅の記録・判・相手帖も一緒に、もう戻せません。':`You can keep only one. The other can't be brought back, and neither can its Journey Log, seals and Book of Foes.`,
-  '名札と段位も、残す方の物になります。':` Your name card and rank will come from the one you keep.`,
-  '前のアドレスの旅を残す':`Keep the Old Site's Journey`,
-  '今のアドレスの旅を残す':`Keep This Site's Journey`,
+  'もう片方も、「設定」の「別の端末へ引き継ぐ」から選び直せます。':`You can switch to the other one later. Open Settings, then Move to Another Device.`,
+  '旅の記録・判・相手帖は、両方の分が残ります。':` Your Journey Log, seals and Book of Foes keep everything from both.`,
+  '名札と段位も、選んだ方の物になります。':` Your name card and rank will come from the one you pick.`,
+  '前のアドレスの旅を続ける':`Old Site's Journey`,
+  '今のアドレスの旅を続ける':`This Site's Journey`,
+  '別の端末の旅：{0}':`Other device: {0}`,
+  'この端末の旅：{0}':`This device: {0}`,
+  '別の端末の旅を続ける':`Other Device's Journey`,
+  'この端末の旅を続ける':`This Device's Journey`,
+  '名札が二つあります':`You Have Two Name Cards`,
+  '前のアドレスの名札：{0}':`Old web address: {0}`,
+  '今のアドレスの名札：{0}':`This web address: {0}`,
+  '混ざらないように、前のアドレスの旅は別に取ってあります。「設定」の「別の端末へ引き継ぐ」から、いつでも替えられます。':`To keep the two apart, the journey from the old address is stored separately. You can switch to it any time. Open Settings, then Move to Another Device.`,
+  'この端末にも、旅の記録があります。「{0}」の名札に足しますか。':`This device has journey records too. Add them to the name card "{0}"?`,
+  'ほかの人の名札なら「足さない」を押してください。この端末の記録は別に取っておくので、「別の端末へ引き継ぐ」からいつでも戻せます。':`If this is someone else's card, choose Don't Add. This device's records are kept separately, and you can switch back any time from Move to Another Device.`,
+  '足す':`Add`,
+  '足さない':`Don't Add`,
+  '取っておいた旅に替える（{0}）':`Saved Journey: {0}`,
+  '元の旅と記録に戻す':`Back to This Device's Journey`,
+  'この名札は、もう消されています。':`That name card has been deleted.`,
+  '前のアドレスの名札を使う':`Use the Old Site's Card`,
+  '今のアドレスの名札を使う':`Use This Site's Card`,
+  '{0}の旅に替える':`Switch to {0}`,
+  '名札を「{0}」に替える':`Use Card: {0}`,
+  '「{0}」の名札と旅に替える':`Card & Journey: {0}`,
   '名前を直す':`Change Name`,
   'この名前に替える':`Use This Name`,
   '<p>画面が短く光る所があります。「設定」の「光と揺れ」を弱にすると、おさえられます。</p>':`<p>This game has brief full-screen flashes. To turn them down, set Flash and Shake to Low in Settings.</p>`,
@@ -991,7 +1032,8 @@ const eigoJi={
   '消す':`Delete`,
   '消しました':`Deleted`,
   '<p>サーバーから消しました。毎日取っている写しからも、一週間ほどで消えます。</p>':`<p>Your online data is gone from our server. Our daily safety copies are deleted after about a week.</p>`,
-  '<p>前のアドレスの旅の続きが届いています。この端末で続けますか。</p>':`<p>Your journey from the game's old address is here. Continue it on this device?</p>`,
+  '前のアドレスの旅の続きが届いています。この端末で続けますか。':`Your journey from the game's old address is here. Continue it on this device?`,
+  'この端末の旅の記録も残ります。覚えがない時は「受け取らない」を押してください。':`Your records on this device stay too. If you weren't expecting this, tap No Thanks.`,
   '続きから遊ぶ':`Continue`,
   '受け取らない':`No Thanks`,
   // ---- 80 章のまとめ・記録 ----
@@ -1117,7 +1159,9 @@ const ANNAI_EN=`<p><b>Make up a name.</b> Other players can see your name, motto
 <p>Last updated December 27, 2026</p>`
 // 順位に載せた旅と名札を、本人が消す。載せた時と同じ中身を送れるのは、その旅をした端末だけ
 const noseta=()=>db.records.filter(r=>r.sent===1||r.sent===2),tabiBody=r=>({mode:r.mode,nan:r.nan??2,days:r.days,times:r.times,score:r.score}),tameshiNa=()=>window.ISSEN_TAMESHI?{tameshi:true}:{}
-async function tabiKesu(rs){await tanomu('kesu',{tabi:rs.map(tabiBody),...tameshiNa()});for(const r of rs)r.sent=0;save()}
+// sentAt＝載せた・外した時刻。ほかの端末と合わせる時は、後の方を採る
+const noseru=(r,v)=>{r.sent=v;r.sentAt=max(Date.now(),(r.sentAt||0)+1)}
+async function tabiKesu(rs){for(let i=0;i<rs.length;i+=40){const n=rs.slice(i,i+40);await tanomu('kesu',{tabi:n.map(tabiBody),...tameshiNa()});for(const r of n)noseru(r,0);save()}}
 function annai(back){
  const meiru='<a href="mailto:partners@kai-lab.jp">partners@kai-lab.jp</a>',a=paper(EN?'Names & Data':'この遊びについて',EN?maruKakko(ANNAI_EN).replace('partners@kai-lab.jp',meiru):'<p>作った所：KAI Lab（カイラボ）・大阪<br>問い合わせ・名前を消す頼み：'+meiru+'</p><p>プログラム・文章・絵・曲は、AI の道具を使って作りました。何を作るか、どんな遊びにするか、これでよいかは、人が決めています。</p><p><a href="annai.html" target="_blank" rel="noopener">名前と記録の案内</a></p>',true);let ima=false
  nav(a,[['戻る',back,'main'],(db.kagi||noseta().length)&&['名札と順位を消す',()=>{
@@ -1128,7 +1172,8 @@ function annai(back){
    try{
     if(noseta().length)await tabiKesu(noseta())
     if(db.kagi)await tanomu('kesu',{kagi:db.kagi}).catch(e=>{if(e.message!=='名札がありません。')throw e})
-    delete db.kagi;delete db.mei;delete db.hateNokori;save(true);if(b.isConnected)nav(paper('消しました','<p>サーバーから消しました。毎日取っている写しからも、一週間ほどで消えます。</p>',true),[['題へ戻る',title,'main']])
+    if(db.mei?.id)db.keshita=[db.mei.id,...db.keshita||[]].slice(0,20) // 消した名札は、前の住所から届いても付けない
+    delete db.kagi;delete db.mei;if(db.hateNokori)hateSumu(db.hateNokori.kippu);save(true);if(b.isConnected)nav(paper('消しました','<p>サーバーから消しました。毎日取っている写しからも、一週間ほどで消えます。</p>',true),[['題へ戻る',title,'main']])
    }catch(e){m.textContent=L(e.message);ima=false}
   }]])
  }]])
@@ -1148,8 +1193,14 @@ try{
 }catch{}
 let opt=db.opt,storageOK=true
 if(db.book?.['道場の兵']==='hei'){db.book['道場の兄弟子']='senpai';delete db.book['道場の兵']}
+// 旅ごとの名（始めた時刻と乱数の12字）。名が同じなら、どの端末でも同じ旅。名の無い前からの旅には、最初に勝った秒から、どの端末でも同じになる名を付ける（0 で始まる）
+const atarashiiNa=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6).padEnd(4,'0')
+const tabiNa=r=>typeof r.na==='string'&&/^[0-9a-z]{4,16}$/.test(r.na)?r.na:r.times?.length?'0'+r.mode?.[0]+Math.round(r.times[0]*1e4).toString(36):atarashiiNa()
+if(db.run)db.run.na=tabiNa(db.run)
+// わざと始め直して捨てた旅の名を、二十まで残す。よそに残っていた続きが届いても、その旅には戻さない（73_awase.js）
+function suteru(r){if(r.days>0||r.times?.length)db.suteta=[...new Set([...db.suteta||[],tabiNa(r)])].sort().slice(-20)}
 function save(keep=false){
- if(p&&!practice)db.run=p
+ if(p&&!practice){db.run=p;db.toki=Date.now()} // toki＝旅をした時刻。控えと見比べる時に使う（73_awase.js）
  try{
   if(!checkRev())return
   const s=JSON.stringify(db);localStorage.setItem(K.key,s);localStorage.setItem(K.key+'.rev',++rev)
@@ -3080,7 +3131,7 @@ function yobu(kind){
  if(hon[kind]){for(const j of tomo(kind))dekita(tsukau(hon[j]),j);return}
  if(karui===undefined){matteru.add(kind);return}
  katazuke();hon[kind]=tsukau({});const s=document.createElement('script')
- s.src=karui&&NK[kind]?'karui/'+kind+'.js?rev='+NK[kind]:'katachi/'+kind+'.js?rev='+NA[kind];s.onerror=()=>{s.remove();const h=hon[kind];if(!h)return;h.again=(h.again||0)+1;setTimeout(()=>{if(hon[kind]!==h)return;delete hon[kind];if(h.again<4){yobu(kind);if(hon[kind])hon[kind].again=h.again}},h.again<4?3000:60000)}
+ s.src=karui&&NK[kind]?'karui/'+kind+'.js?rev='+NK[kind]:'katachi/'+kind+'.js?rev='+NA[kind];s.onerror=()=>{s.remove();const h=hon[kind];if(!h)return;h.again=(h.again||0)+1;setTimeout(()=>{if(hon[kind]!==h)return;delete hon[kind];if(h.again===3)delete NK[kind];if(h.again<4){yobu(kind);if(hon[kind])hon[kind].again=h.again}},h.again<4?3000:60000)}
  s.onload=()=>s.remove();document.head.append(s)
 }
 function ireru(kind,J,ten,iro,muki,me,ks){
@@ -4734,7 +4785,7 @@ function teach(k,fn){
 function oshie(text){text=L(text);if(state==='keiko')text=EN?text.match(/[^.!?]+[.!?]+\s*/g).slice(0,2).join('').trim():text.split('。').slice(0,2).join('。')+'。';fx=fx.filter(e=>e.k!=='oshie');effect('oshie',M,0,state==='keiko'?999:2.4+text.length*(EN?.05:.065),{text})}
 // 戦いを止めない短い教え。下に二秒だけ出す。
 function hint(k,text,y=.79){if(trial||!opt.help||db.known[k])return;db.known[k]=1;save();fx=fx.filter(e=>e.k!=='say');effect('say',M,H*y,2.1,{text})}
-function newrun(i=0,mode='hon',nan=db.nan??2){kazoe('asobu');p={i,mode,nan,nanMin:nanido.length-1,days:0,hurt:0,stock:i>=3?3:0,score:0,times:[],step:'story',phase:0,used:false,damaged:false,art:false,visited:false,cores:0,marks:[],fresh:true};side=false;save();startChapter()}
+function newrun(i=0,mode='hon',nan=db.nan??2){kazoe('asobu');if(!practice&&db.run)suteru(db.run);p={na:atarashiiNa(),i,mode,nan,nanMin:nanido.length-1,days:0,hurt:0,stock:i>=3?3:0,score:0,times:[],step:'story',phase:0,used:false,damaged:false,art:false,visited:false,cores:0,marks:[],fresh:true};side=false;save();startChapter()}
 // 出番の近い者から順に、一こまに一人ずつ形を作る。
 let warmList=[],debanList=[]
 // teki＝次に向き合う大将（いない時は null）。deban＝出る者を名指しする時の並び。試し斬りは相手が決まっているので、ほかの者は読まない。
@@ -4808,7 +4859,7 @@ function title(){
  button(ui,EN?'日本語':'English',gengoKae,'','gengo').lang=EN?'ja':'en'
  // 作った所。題の画面だけに出す。ほかのサイトに載せた版では、字だけにする
  const k=document.createElement(document.documentElement.dataset.oki?'span':'a');k.id='kaisha';k.textContent=EN?'KAI Lab':'作った所：カイラボ（KAI Lab）';if(k.href===''){k.href=EN?'https://kailab.co.jp/en/':'https://kailab.co.jp/#game';k.target='_blank';k.rel='noopener'}ui.append(k)
- kazoe('hiraku')
+ kazoe('hiraku');setTimeout(Awase.dai,0)
 }
 // 居合の案内から来た人には、題の一番上に居合の稽古を出す
 let iaiBest=Infinity
@@ -5858,6 +5909,7 @@ function kamae(){
  freeze=.84;hand=null;effect('kamae',M,H*.42,.84)
 }
 function savePoint(){
+ if(!last)return // 題を出す前に前の住所へ寄る時は、書き直さない（別のタブで遊んでいる旅を、古い扱いにしない）
  if(!p||practice)return save()
  if(side){if(['intro','meet','boss','focus','signal','miss'].includes(state))p.snap={state:'side'};else delete p.snap;return save()}
  if(state==='road'||state==='boss')p.snap=JSON.parse(JSON.stringify({t,en,queue,next,total,kills,stage,chain,state,lastCue:en.lastCue}))
@@ -7909,22 +7961,26 @@ let hateKippu=null
 function hateHajime(){hateKippu=null;const at=T;tanomu('hajime').then(v=>{if(trial==='hate'&&T-at<20)hateKippu=v.kippu}).catch(()=>{})}
 // まだ出せていない記録。切符は一日だけ使える。
 function hateNokori(){const r=db.hateNokori;return r&&Date.now()-r.at<8e7&&r.nin>(db.mei?.hate||0)?r:null}
+// 出し終えた・もう出せない記録。切符の名を覚えておき、よそに残っていた写しから戻さない
+function hateSumu(kippu){if(db.hateNokori?.kippu===kippu)delete db.hateNokori;db.hateSumi=[kippu,...(db.hateSumi||[]).filter(v=>v!==kippu)].slice(0,8)}
 function hateDasu(r){
  if(!db.kagi)return fudaTsukuru(()=>hateDasu(r),()=>{title();tryIt()})
  go('title');const a=paper('全国の順位','<p>'+L`${r.nin} 人斬り`+'</p><p id="msg">'+L('送っています…')+'</p>',true),m=a.querySelector('#msg')
- tanomu('hate',{kagi:db.kagi,...r}).then(v=>{db.mei=v.mei;if(r.mukashi)db.hateDashita=true;else if(db.hateNokori?.kippu===r.kippu)delete db.hateNokori;save();if(a.isConnected)ranking('hate',title)},e=>{m.textContent=L(e.message);if(/出せません/.test(e.message)&&db.hateNokori?.kippu===r.kippu){delete db.hateNokori;save()}nav(a,[/通信|つながり|混み/.test(e.message)&&['もう一度送る',()=>hateDasu(r),'main'],['題へ戻る',title]])})
+ tanomu('hate',{kagi:db.kagi,...r}).then(v=>{db.mei=v.mei;if(r.mukashi)db.hateDashita=true;else hateSumu(r.kippu);save();if(a.isConnected)ranking('hate',title)},e=>{m.textContent=L(e.message);if(/出せません/.test(e.message)&&r.kippu){hateSumu(r.kippu);save()}nav(a,[/通信|つながり|混み/.test(e.message)&&['もう一度送る',()=>hateDasu(r),'main'],['題へ戻る',title]])})
 }
 
 // 旅の控えを預けておき、別の端末や、消えてしまった時に合言葉で戻す。
 let azukeAt=0
-function azukeIma(){clearTimeout(azukeAt);const {kagi,mei,...ato}=db,run=db.run?{...db.run}:null;if(run)delete run.snap;return tanomu('hikae',{kagi,nakami:JSON.stringify({...ato,run})})}
+function azukeIma(){clearTimeout(azukeAt);return Awase.azuke()}
 function azukeru(){
  if(!db.kagi||location.protocol==='file:'&&!window.ISSEN_TAMESHI)return
  clearTimeout(azukeAt);azukeAt=setTimeout(()=>azukeIma().catch(()=>{}),1500)
 }
+// 旅の記録を新しい順に並べる。歩き終えた時刻の無い前からの物は、後ろに元の順のまま。残すのは新しい方から二十。順位に載せた旅は、それより古くても、後で自分で外せるように残す。載せて外した旅も、よその端末に外した事が伝わるように残す
+const kirokuJun=rs=>rs.slice().sort((a,b)=>(b.at||0)-(a.at||0)).filter((r,i)=>i<20||r.sent===1||r.sent===2||r.sentAt>0)
 // 預けた控えは、人から渡された合言葉の物かもしれない。形を確かめ、画面の命令になる字があれば使わない。見出しには「引くのが早い！」のような字も入る。
 function hikaeYomu(s){
- const n=s?JSON.parse(s):{},kazu=['hate','unlocked'],damena=()=>{throw Error('この合言葉の旅は読めません。')}
+ const n=s?JSON.parse(s):{},kazu=['hate','unlocked','sentAt','toki'],damena=()=>{throw Error('この合言葉の旅は読めません。')}
  const miru=(v,k,f)=>{
   if(f>9||typeof v==='string'&&(v.length>200||/[<>&"'`]/.test(v)))damena()
   if(kazu.includes(k)&&v!=null&&!Number.isFinite(v))damena()
@@ -7933,38 +7989,280 @@ function hikaeYomu(s){
  if(!n||typeof n!=='object'||Array.isArray(n))damena()
  miru(n,'',0)
  const r=n.run,hon=v=>Number.isInteger(v)&&v>=0&&v<=15
- if(r!=null&&(typeof r!=='object'||!hon(r.i)||!['hon','tatsujin'].includes(r.mode)||!Array.isArray(r.times)||r.marks!=null&&!Array.isArray(r.marks)||[r.nan,r.nanMin].some(v=>v!=null&&!danOK(v)))||n.nan!=null&&!danOK(n.nan)||n.records!=null&&(!Array.isArray(n.records)||n.records.some(v=>!v||!['hon','tatsujin'].includes(v.mode)||!Array.isArray(v.times)||!v.times.every(Number.isFinite)||v.nan!==undefined&&!danOK(v.nan)))||['known','book','stamps'].some(k=>n[k]!=null&&(typeof n[k]!=='object'||Array.isArray(n[k]))))damena()
+ if(r!=null&&(typeof r!=='object'||!hon(r.i)||!['hon','tatsujin'].includes(r.mode)||!Array.isArray(r.times)||r.marks!=null&&!Array.isArray(r.marks)||[r.nan,r.nanMin].some(v=>v!=null&&!danOK(v)))||n.nan!=null&&!danOK(n.nan)||n.records!=null&&(!Array.isArray(n.records)||n.records.some(v=>!v||!['hon','tatsujin'].includes(v.mode)||!Array.isArray(v.times)||!v.times.every(Number.isFinite)||v.at!=null&&!Number.isFinite(v.at)||v.nan!==undefined&&!danOK(v.nan)))||['known','book','stamps'].some(k=>n[k]!=null&&(typeof n[k]!=='object'||Array.isArray(n[k])))||['suteta','hateSumi'].some(k=>n[k]!=null&&!Array.isArray(n[k])))damena()
+ if(r)r.na=tabiNa(r)
+ if(n.records)n.records=kirokuJun(n.records)
  return n
 }
+// 合言葉の名札と旅へ、丸ごと入れ替える（前の旅や記録と混ぜない）。今の分は、先に控えへ預け、この端末にも残しておく（Awase.totteoku。その名札へ戻した時に合わさる）。k が空なら、名札の無かった元の旅へ戻す（tori＝名札が消されて行き先の無くなった、取っておいた分へ替える時の、その名）
+// 名札が無い（別の端末で消された）端末に旅や記録がある時と、替える先にまだ旅が無い時は、替える先に足すかを本人に聞く。どちらにも旅が無い時は、名札だけを付けて false を返す
+// kami＝押した紙。返事が来る前に閉じて遊び始めていたら、何も替えない
+async function irekaeru(k,kami,tori){
+ // 預けられない時は、記録を失くさないよう、替えずにやめる（もう消された名札なら、預ける所が無い）
+ let iru=!!db.kagi
+ if(iru)await azukeIma().catch(e=>{if(!/^(名札がありません|合言葉が違います)/.test(e.message))throw Error(e.message||'うまくつながりません。少し待ってからどうぞ。');iru=false})
+ if(!kami.isConnected)return true
+ const v=k?await tanomu('hikitsugi',{kagi:k}):{},n=v.nakami?hikaeYomu(v.nakami):{}
+ if(!kami.isConnected)return true
+ // saki＝今の分を、どの名札へ戻した時に合わせるか（'' は名札の無い元の旅。もう元の旅がある時は、人の物なので混ぜない）
+ const kaeru=saki=>{
+  if(!checkRev())return
+  if(Awase.omoi(db))Awase.totteoku(saki,db)
+  if(tori)Awase.motoKae(tori)
+  p=null;practice=true;if(!iru){delete db.kagi;delete db.mei}
+  Awase.shimau(n,k,saki!==k)
+  const {opt,hikkoshi,keshita}=db;for(const i in db)delete db[i]
+  Object.assign(db,{known:{},book:{},records:[],stamps:{},unlocked:0},n,{opt,hikkoshi,keshita},k?{kagi:v.kagi,mei:v.mei}:{});save(true);location.reload()
+ }
+ const osu=saki=>{try{kaeru(saki)}catch(e){$('#msg').textContent=L(e.message)}}
+ if(iru&&v.nakami||!k)kaeru(db.kagi||'')
+ else if(Awase.omoi(db))nav(paper('旅の記録','<p>'+L`この端末にも、旅の記録があります。「${esc(naL(v.mei))}」の名札に足しますか。`+'</p><p><small>'+L('ほかの人の名札なら「足さない」を押してください。この端末の記録は別に取っておくので、「別の端末へ引き継ぐ」からいつでも戻せます。')+'</small></p><p id="msg"></p>',true),[['足す',()=>osu(k),'main'],['足さない',()=>osu(iru||Awase.motoAri()?db.kagi||'-'+Date.now():'')],['やめる',hikitsugi]])
+ else if(v.nakami)kaeru(k)
+ else{Object.assign(db,{kagi:v.kagi,mei:v.mei});save(true);return false}
+ return true
+}
 const aikotobaKaku=k=>k.match(/.{4}/g).join(' ')
-function hikitsugi(){
- const a=paper('引き継ぎ',(db.kagi?L('<p>別の端末で下の合言葉を入れると、段位も旅も続きから遊べます。人には見せないでください。</p>')+'<p class="aikotoba">'+aikotobaKaku(db.kagi)+'</p>':L('<p>合言葉を作っておくと、別の端末でも続きから遊べます。</p>'))+'<p id="msg"></p>',true),m=a.querySelector('#msg')
- if(db.kagi){m.textContent=L('今の旅を預けています…');azukeIma().then(()=>{m.textContent=L('今の旅を預けました。')},()=>{m.textContent=L('今の旅を預けられません。電波のよい所で、もう一度開いてください。')})}
+function hikitsugi(wake){
+ const a=paper('引き継ぎ',(typeof wake==='string'?'<p>'+L(wake)+'</p>':'')+(db.kagi?L('<p>別の端末で下の合言葉を入れると、段位も旅も続きから遊べます。人には見せないでください。</p>')+'<p class="aikotoba">'+aikotobaKaku(db.kagi)+'</p>':L('<p>合言葉を作っておくと、別の端末でも続きから遊べます。</p>'))+'<p id="msg"></p>',true),m=a.querySelector('#msg')
+ if(db.kagi){m.textContent=L('今の旅を預けています…');azukeIma().then(ok=>{if(ok)m.textContent=L('今の旅を預けました。');else if(a.isConnected)title()},()=>{m.textContent=L('今の旅を預けられません。電波のよい所で、もう一度開いてください。')})}
  let tsukuri=false
- nav(a,[db.kagi?['合言葉を写す',async()=>{try{await navigator.clipboard.writeText(aikotobaKaku(db.kagi));m.textContent=L('写しました。')}catch{m.textContent=L('写せません。紙に書いてください。')}},'main']:['合言葉を作る',async()=>{if(tsukuri)return;tsukuri=true;m.textContent=L('作っています…');try{const v=await tanomu('fuda',{name:'',koto:'',sugata:omakase(),...window.ISSEN_TAMESHI?{tameshi:true}:{}});db.kagi=v.kagi;db.mei=v.mei;save();if(a.isConnected)hikitsugi()}catch(e){m.textContent=L(e.message);tsukuri=false}},'main'],['合言葉を入れる',ireru],['戻る',()=>settings(title)]])
+ nav(a,[db.kagi?['合言葉を写す',async()=>{try{await navigator.clipboard.writeText(aikotobaKaku(db.kagi));m.textContent=L('写しました。')}catch{m.textContent=L('写せません。紙に書いてください。')}},'main']:['合言葉を作る',async()=>{if(tsukuri)return;tsukuri=true;m.textContent=L('作っています…');try{const v=await tanomu('fuda',{name:'',koto:'',sugata:omakase(),...window.ISSEN_TAMESHI?{tameshi:true}:{}});db.kagi=v.kagi;db.mei=v.mei;save();if(a.isConnected)hikitsugi()}catch(e){m.textContent=L(e.message);tsukuri=false}},'main'],['合言葉を入れる',ireru]])
+ const hoka=Awase.hoka(async(k,tori)=>{if(tsukuri)return;tsukuri=true;m.textContent=L('読んでいます…');try{await irekaeru(k,a,tori)}catch(e){if(/^合言葉が違います/.test(e.message)&&a.isConnected){Awase.wasureru(k);return hikitsugi('この名札は、もう消されています。')}m.textContent=L(e.message);tsukuri=false}})
+ if(hoka.length)for(const b of nav(a,hoka).children){g.save();g.font='100px f,serif';b.style.fontSize=min(EN?4.9:5.3,7400/g.measureText(b.textContent).width)+'cqw';g.restore()} // 長い名前でも一行に収める
+ nav(a,[['戻る',()=>settings(title)]])
  function ireru(){
   const b=paper('合言葉を入れる','<input id="ai" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="16文字"><small>この端末の今の旅は、合言葉の旅に入れ替わります。</small><p id="msg"></p>',true),m=b.querySelector('#msg');let ima=false
   nav(b,[['入れ替える',async()=>{
    if(ima)return
    const k=b.querySelector('#ai').value.normalize('NFKC').replace(/[^0-9a-zA-Z]/g,'');if(k.length!==16){m.textContent=L('16文字の合言葉を入れてください。');return}
    ima=true;m.textContent=L('読んでいます…')
-   try{
-    const v=await tanomu('hikitsugi',{kagi:k}),n=hikaeYomu(v.nakami)
-    p=null;practice=true;delete db.hateNokori;Object.assign(db,n,{kagi:v.kagi,mei:v.mei,opt:{...db.opt}})
-    save(true);if(v.nakami)return location.reload()
-    m.textContent=L('名札だけ替えました。この合言葉には、旅がまだ預けられていません。')
-   }catch(e){m.textContent=L(e.message);ima=false}
+   try{if(!await irekaeru(k,b))m.textContent=L('名札だけ替えました。この合言葉には、旅がまだ預けられていません。')}catch(e){m.textContent=L(e.message);ima=false}
   },'main'],['戻る',hikitsugi]])
  }
 }
+
+// 二つの所に残った旅を、一つに合わせる。章・判・相手帖・旅の記録・果てなし斬りは両方の分を残し、途中の旅は先へ進んだ方を続ける。どちらも進んだ別の旅の時だけ、本人に聞く。わざと始め直して捨てた旅（db.suteta）には、どんなに進んでいても戻らない。
+// 続けなかった旅と、使わなかった名札は、捨てずに K.key+'.mae' に残す。「別の端末へ引き継ぐ」の紙から替えられる。
+// 名札を作った人は、開くごとに一度、預けた控えとも見比べる。預ける時は、読んだ時の控えの印（han）を付け、その後にほかの端末が書き替えていたら合わせ直すので、古い端末が新しい控えを消さない。
+const Awase=(()=>{
+ const MAE=K.key+'.mae',AZUKE=K.key+'.azuke',TODOKU=K.key+'.todoku'
+ const kachi=r=>r.times||[],noseta=r=>r?.sent===2?2:r?.sent===1?1:0
+ // a は b の前の所か（勝った秒の並びが、頭から同じ）
+ const mae=(a,b)=>a.mode===b.mode&&kachi(a).length>0&&kachi(a).every((v,i)=>v===kachi(b)[i])
+ // 旅ごとの名だけで決められるか。前からの旅に後で付けた名（0 で始まる）は、別の旅でも重なる事があるので、同じ名の時は秒の並びで見る
+ const naDe=(a,b)=>a.na&&b.na&&(a.na!==b.na||a.na[0]!=='0')
+ const onajiTabi=(a,b)=>naDe(a,b)?a.na===b.na:mae(a,b)||mae(b,a)
+ const susumi=(a,b)=>kachi(a).length-kachi(b).length||a.i-b.i||(a.days||0)-(b.days||0)||(a.score||0)-(b.score||0)
+ // 旅 r は、同じ旅の先の所 v に、まるごと入っているか
+ const fukumu=(r,v)=>onajiTabi(r,v)&&(!kachi(r).length||mae(r,v))&&susumi(v,r)>=0
+ const hajimeta=r=>r.i<2&&!(r.days>8)&&!(r.score>1e5)
+ // その旅は、もう歩き終えて記録になっているか。marugoto＝r の分が、記録にまるごと入っている時だけ（同じ旅を二台で別々に進めて、片方だけ歩き終えた時は入っていない）
+ const owatta=(r,rs,marugoto)=>(rs||[]).some(v=>(naDe(r,v)?r.na===v.na:kachi(r).length>1&&mae(r,v))&&(!marugoto||!kachi(r).length||mae(r,v)))
+ const shirushi=r=>r?(r.na||r.mode+kachi(r).join())+'/'+r.i+'/'+kachi(r).length+'/'+kachi(r).at(-1):''
+ const onajiKiroku=(a,b)=>a.mode===b.mode&&a.score===b.score&&a.days===b.days&&!(a.na&&b.na&&a.na!==b.na)
+ // 名の並びをそろえた字。中身が同じかを見る
+ const jun=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:1)):x)
+ const doko=o=>Number.isInteger(o.run?.i)&&o.run.i>=0&&o.run.i<16&&Number.isFinite(o.run.days)?chapter(o.run.i)+(EN?', ':'　')+L`${o.run.days}日目`:L(o.clear===true?'一周した後':'はじめたばかり')
+
+ // 続けなかった旅（三つまで。nushi＝合言葉で入れ替えた時の、前の名札の番号。その名札へ戻せる間は並べない）と名札 [合言葉,名札,どこから来たか,1]（mae＝前の住所  ai＝合言葉で入れ替える前の物。最後の 1＝この端末で元から使っていた名札。残しにある間は、今の名札は合言葉で入れた物）。書けない端末では、開いている間だけ覚えておく
+ let uchi=null
+ function yomu(){if(uchi)return uchi;try{const m=JSON.parse(localStorage.getItem(MAE)||'null');if(Array.isArray(m?.tabi)&&Array.isArray(m.fuda))return m}catch{}return {tabi:[],fuda:[]}}
+ function kaku(m){try{if(m.tabi.length||m.fuda.length)localStorage.setItem(MAE,JSON.stringify(m));else localStorage.removeItem(MAE);uchi=null}catch{uchi=m}}
+ // 旅 r を m に残し、残した物を返す。まだ一人も倒していない旅・歩き終えた旅・続ける旅 ima の前の所は、残さない
+ function nokosu(m,r,ima,rs){
+  if(!r||!(r.days>0||kachi(r).length)||owatta(r,rs,true)||ima&&fukumu(r,ima))return null
+  const v=m.tabi.find(v=>fukumu(r,v));if(v)return v
+  m.tabi=[r,...m.tabi.filter(v=>!fukumu(v,r))]
+  if(m.tabi.length>3)m.tabi.splice(m.tabi.indexOf(m.tabi.slice(1).sort(susumi)[0]),1)
+  return r
+ }
+ // 合言葉で名札を入れ替えている間に、ほかの名札の旅が届いた。今の名札の人の物と混ぜないよう、だれの名札へ戻した時に合わせるかを返す（混ぜてよければ null）
+ function betsuHito(f){
+  if((f?.[0]||'')===(db.kagi||''))return null
+  const m=yomu(),jibun=m.fuda.find(v=>v[3])||(motoAri()?['']:null),shiru=f&&m.fuda.some(v=>v[0]===f[0]&&v[2]==='ai')
+  if(!jibun&&!shiru)return null
+  if(f&&!shiru){fudaNokosu(m,[...f,'ai']);kaku(m)}
+  return f||jibun
+ }
+ // 取っておく物 [合わせる名札の合言葉（'' は名札の無い元の旅）,中身,1＝この端末にあった物]。今の名札の人の物と混ぜずに置き、その名札へ戻した時に合わせる（78_hikkoshi.js の modosu）
+ const todoku=()=>{try{const v=JSON.parse(localStorage.getItem(TODOKU));return Array.isArray(v)?v:[]}catch{return []}}
+ const todokuKaku=l=>{if(l.length)localStorage.setItem(TODOKU,JSON.stringify(l));else localStorage.removeItem(TODOKU)}
+ const motoAri=()=>todoku().some(v=>v[0]===''&&v[2])
+ // 名札を替える前に、この端末の分を丸ごと取っておく。書けない時・後で読めない形の時は投げて、替えるのをやめさせる
+ function totteoku(k,o){
+  const {kagi,mei,opt,hikkoshi,keshita,...d}=o,s=JSON.stringify({...d,run:d.run?{...d.run,snap:undefined}:null});hikaeYomu(s)
+  try{todokuKaku([[k,JSON.parse(s),1],...todoku()])}catch{throw Error('この端末には保存できません。')}
+ }
+ // 遊んだ跡があるか
+ const omoi=o=>!!(o.records?.length||o.clear||o.hate||o.unlocked||o.run&&(o.run.days>0||kachi(o.run).length))
+ // もう消されていた名札を、残しから外す。この端末で元から使っていた名札なら、取っておいた分を、名札の無い元の旅にする（無くても空の一つを置き、今の名札が人の物だと分かるようにする）。ほかは hoka のボタンから戻せる
+ function wasureru(k){
+  const m=yomu(),f=m.fuda.find(v=>v[0]===k);m.fuda=m.fuda.filter(v=>v[0]!==k)
+  if(f?.[3]&&!motoAri()){
+   const l=todoku().map(v=>v[0]===k?['',{...v[1],kagi:undefined,mei:undefined},...v.slice(2)]:v);if(!l.some(v=>v[0]===''&&v[2]))l.push(['',{run:null},1])
+   m.tabi=m.tabi.map(r=>r.nushi===f[1].id?{...r,nushi:''}:r);todokuKaku(l)
+  }
+  kaku(m)
+ }
+ // 取っておいた分のうち k の物を元の旅にし、前の元の旅は別に取っておく
+ const motoKae=k=>{const b='-'+Date.now();todokuKaku(todoku().map(v=>v[0]===''?[b,...v.slice(1)]:v[0]===k?['',...v.slice(1)]:v))}
+ const fudaNokosu=(m,f)=>{m.fuda=[f,...m.fuda.filter(v=>v[0]!==f[0])].filter((v,i)=>i<8||v[3])}
+ // 残しから選んだ旅を続ける。捨てた旅・歩き終えた旅と同じ名の時は、よそでまた負けないよう、新しい名で続ける
+ function tabiKae(r){
+  const m=yomu(),i=m.tabi.findIndex(v=>shirushi(v)===shirushi(r)&&v.days===r.days&&v.score===r.score);if(i<0||!checkRev())return
+  const ima=db.run,{nushi,...v}=m.tabi[i];if(v.na===ima?.na||db.suteta?.includes(v.na)||db.records.some(q=>q.na===v.na))v.na=atarashiiNa()
+  db.run=v;m.tabi.splice(i,1,...ima?[ima]:[]);db.toki=Date.now();kaku(m);save(true)
+ }
+ function fudaKae(k){const m=yomu(),i=m.fuda.findIndex(v=>v[0]===k);if(i<0||!checkRev())return;const ima=db.kagi&&[db.kagi,db.mei,'mae'];[db.kagi,db.mei]=m.fuda[i];m.fuda.splice(i,1,...ima?[ima]:[]);kaku(m);save(true)}
+ // 合言葉で入れ替える前に、この端末の旅と名札も残しておく。n＝入れ替わる旅。betsu＝今の分を、名札の無い元の旅として取っておく時。前から残っていた旅と名札も、今の名札の人の物なので、同じ扱いにする
+ function shimau(n,k,betsu){
+  const m=yomu(),ima=n.run,nushi=db.mei?.id??(betsu?'':undefined),jibun=m.fuda.some(v=>v[3])||motoAri()?[]:[1]
+  if(ima)m.tabi=m.tabi.filter(v=>!fukumu(v,ima))
+  nokosu(m,db.run,ima,n.records);if(nushi!==undefined&&(db.kagi||'')!==k){m.tabi=m.tabi.map(r=>({nushi,...r}));m.fuda=m.fuda.map(([a,b,,c])=>[a,b,'ai',...c?[1]:[]])}
+  if(db.kagi&&db.mei&&db.kagi!==k)fudaNokosu(m,[db.kagi,db.mei,'ai',...jibun]);m.fuda=m.fuda.filter(v=>v[0]!==k);kaku(m)
+ }
+ // 「別の端末へ引き継ぐ」の紙に並べるボタン。前の住所から来た名札は同じ人の物なので、今の旅に足す。合言葉で入れ替えた時の名札は、ほかの人の旅と混ざらないよう、旅ごと入れ替える（irekaeru）
+ const hoka=irekaeru=>{const m=yomu(),moto=motoAri(),l=todoku().filter(v=>v[2]&&v[0]&&v[0]!==db.kagi&&!m.fuda.some(f=>f[0]===v[0]));return [...moto&&db.kagi?[['元の旅と記録に戻す',()=>irekaeru('')]]:[],...l.filter((v,i)=>l.findIndex(w=>w[0]===v[0])===i).map(v=>[L`取っておいた旅に替える（${doko(v[1])}）`,()=>irekaeru('',v[0])]),...m.tabi.filter(r=>!m.fuda.some(f=>f[2]==='ai'&&f[1].id===r.nushi)&&!(moto&&r.nushi==='')).map(r=>[L`${doko({run:r})}の旅に替える`,()=>{tabiKae(r);title();azukeru()}]),...m.fuda.map(([k,c,d])=>d==='mae'?[L`名札を「${naL(c)}」に替える`,()=>{fudaKae(k);hikitsugi()}]:[L`「${naL(c)}」の名札と旅に替える`,()=>irekaeru(k)])]}
+
+ // 同じ旅の記録が両方にある時は一つにする。順位に載せた・外した印は、後で変えた方を採る（時刻の無い前からの印どうしなら、外した方）
+ // b にだけある記録は、b で次に並ぶ同じ記録のすぐ前に入れる（無ければ最後）。前からの記録には時刻が無く、並びだけが新しい順を表すため
+ const ato=(r,v)=>(r.sentAt||0)-(v.sentAt||0)||(r.sent===0)-(v.sent===0)||noseta(r)-noseta(v)
+ function kiroku(a,b){
+  const n=(a||[]).slice();let k=n.length
+  for(const r of (b||[]).slice().reverse()){const i=n.findIndex(v=>onajiKiroku(v,r));if(i<0){n.splice(k,0,r);continue}if(ato(r,n[i])>0)n[i]={...r,...n[i],sent:r.sent,sentAt:r.sentAt};k=i}
+  return kirokuJun(n)
+ }
+ // o に d の分を足した物。o も d も変えない。途中の旅・名札・設定は o のまま
+ function tasu(o,d){
+  const n={...o,known:{...d.known,...o.known},book:{...d.book,...o.book},stamps:{...o.stamps},records:kiroku(o.records,d.records),unlocked:max(o.unlocked||0,min(15,Math.floor(d.unlocked||0)))}
+  const ryouhou=k=>[...new Set([...o[k]||[],...d[k]||[]])],suteta=ryouhou('suteta').sort().slice(-20),sumi=ryouhou('hateSumi').slice(0,8)
+  if(suteta.length)n.suteta=suteta
+  if(sumi.length)n.hateSumi=sumi
+  if(n.book['道場の兵']==='hei'){n.book['道場の兄弟子']='senpai';delete n.book['道場の兵']}
+  for(const k in n.book)if(typeof n.book[k]!=='string'||!/^[\w:]{1,30}$/.test(n.book[k]))delete n.book[k]
+  for(const [k,v] of Object.entries(d.stamps||{}))if(/^(hon|tatsujin)\d\d?$/.test(k)&&Array.isArray(v)&&v.some(Boolean))n.stamps[k]=[0,1,2].map(i=>o.stamps?.[k]?.[i]||!!v[i])
+  if(d.hate>(o.hate||0))n.hate=d.hate
+  if(d.clear===true)n.clear=true
+  if(d.hateMatta)n.hateMatta=1
+  if(d.hateDashita)n.hateDashita=true
+  if(!danOK(o.nan)&&danOK(d.nan))n.nan=d.nan
+  // まだ出していない果てなし斬りは、まだ出せる物のうち多い方。どちらかで出し終えた物は戻さない
+  const yoi=r=>r&&[r.nin,r.ten,r.at].every(Number.isFinite)&&typeof r.kippu==='string'&&!sumi.includes(r.kippu)&&Date.now()-r.at<8e7?r.nin:0
+  if(yoi(d.hateNokori)>yoi(o.hateNokori))n.hateNokori=d.hateNokori
+  else if(sumi.includes(o.hateNokori?.kippu))n.hateNokori=undefined
+  return n
+ }
+ // 途中の旅は、手元 o と来た方 d のどちらを続けるか。'a'＝手元 'b'＝来た方 'kiku'＝本人に聞く
+ // 名札の控え（hikae）は、前に合わせた時からどちらが動いたかを先に見る。どちらも動いた時は、ほかと同じ決め方。時刻の無い控えは古い物とみなす
+ function dochira(o,d,hikae){
+  const a=o.run,b=d.run,susunda=()=>susumi(b,a)>0?'b':'a',sute=r=>!!r&&[o,d].some(v=>v.suteta?.includes(r.na))
+  if(a&&owatta(a,d.records))return 'b'
+  // どちらかで捨てた旅は、進み具合や時計に関わらず、続けない
+  if(sute(a)!==sute(b))return sute(a)?'b':'a'
+  if(!b)return 'a'
+  if(!a)return 'b'
+  if(onajiTabi(a,b))return susunda()
+  if(hikae){const m=moto();if(shirushi(b)===m||!d.toki)return 'a';if(shirushi(a)===m&&d.toki>(o.toki||0))return 'b'}
+  const x=hajimeta(a),y=hajimeta(b)
+  return x&&y?susunda():x?'b':y?'a':'kiku'
+ }
+ // 来た方の旅が、手元でもう歩き終えた物なら外す
+ const owari=d=>d.run&&owatta(d.run,db.records)?{...d,run:null}:d
+ const aru=o=>!!(o.run||o.kagi||o.records?.length||o.unlocked||o.hate||Object.keys(o.known||{}).length),wakai=o=>!o.clear&&!(o.unlocked>1)&&(!o.run||hajimeta(o.run))
+ // 届いた旅 n（形を確かめた物）を、この端末の旅に合わせる。聞く事が残った時だけ、その紙を出す手を返す。fuda＝[合言葉,名札]  ato＝一緒に書く物
+ function ukeru(n,{hikae=false,fuda=null,ato={}}={}){
+  const kita=n.run;n=owari(n)
+  const k=dochira(db,n,hikae),r={...tasu(db,n),...ato},m=yomu(),mae=jun([db,m]),[ima,hokano]=k==='b'?[n.run,db.run]:[db.run,n.run]
+  if(k==='b'){r.run=n.run;if(n.toki)r.toki=n.toki}
+  m.tabi=m.tabi.filter(v=>!ima||!fukumu(v,ima))
+  const nokori=hikae&&k==='a'&&shirushi(hokano)===moto()?null:nokosu(m,hokano,ima,r.records)
+  // 来た旅は手元で歩き終えていたが、向こうだけの所があった時
+  if(kita!==n.run&&!(hikae&&shirushi(kita)===moto()))nokosu(m,kita,ima,r.records)
+  let betsu=null
+  if(fuda&&!db.kagi)[r.kagi,r.mei]=fuda
+  else if(fuda&&fuda[0]===db.kagi){if(fuda[1].kachi+fuda[1].make>(db.mei?.kachi||0)+(db.mei?.make||0))r.mei=fuda[1]}
+  else if(fuda&&!m.fuda.some(v=>v[0]===fuda[0])){fudaNokosu(m,[...fuda,'mae']);betsu=fuda}
+  // 設定は、この端末でまだほとんど遊んでいない時だけ、来た方に合わせる
+  if(!hikae&&n.opt&&typeof n.opt==='object')r.opt=!aru(db)||wakai(db)&&!wakai(n)?{...db.opt,...n.opt}:{...n.opt,...db.opt}
+  if(jun([r,m])!==mae){if(!checkRev())return;kaku(m);Object.assign(db,r);opt=db.opt;save(true)}
+  if(k==='kiku'&&nokori||betsu)return kotaeta=>kiku(hikae,k==='kiku'?nokori:null,betsu,kotaeta)
+ }
+ // 手元の方で遊べる形にしてから聞く。答えずに閉じても、もう片方は残っている。kotaeta＝答えた時にする事
+ function kiku(hikae,r,f,kotaeta){
+  const na=c=>esc(naL(c))+'　'+L(c.dan),sumi=()=>{kotaeta?.();title();azukeru()},ato='<p>'+L('もう片方も、「設定」の「別の端末へ引き継ぐ」から選び直せます。')
+  if(!r)return nav(paper('名札が二つあります','<p>'+L`前のアドレスの名札：${na(f[1])}`+'<br>'+L`今のアドレスの名札：${na(db.mei)}`+'</p>'+ato+'</p>',true),[['前のアドレスの名札を使う',()=>{fudaKae(f[0]);sumi()}],['今のアドレスの名札を使う',sumi]])
+  const mae=()=>{tabiKae(r);if(f)fudaKae(f[0]);sumi()}
+  nav(paper('旅が二つあります','<p>'+(hikae?L`別の端末の旅：${doko({run:r})}`:L`前のアドレスの旅：${doko({run:r})}`)+'<br>'+(hikae?L`この端末の旅：${doko(db)}`:L`今のアドレスの旅：${doko(db)}`)+'</p>'+ato+L('旅の記録・判・相手帖は、両方の分が残ります。')+(f?L('名札と段位も、選んだ方の物になります。'):'')+'</p>',true),hikae?[['別の端末の旅を続ける',mae],['この端末の旅を続ける',sumi]]:[['前のアドレスの旅を続ける',mae],['今のアドレスの旅を続ける',sumi]])
+ }
+
+ // ---- 名札の控え ----
+ // moto＝前に控えと合わせた時の旅の印。手元と控えの、どちらがその後に動いたかを見る
+ const moto=()=>{try{const [id,s]=JSON.parse(localStorage.getItem(AZUKE));return id===db.mei?.id?s:null}catch{return null}},oboeru=s=>{try{localStorage.setItem(AZUKE,JSON.stringify([db.mei?.id,s]))}catch{}}
+ // 受け口にある控えの中身 hikae と、その印 han（控えが無ければ ''、印を返さない古い受け口なら undefined）
+ let hikae=null,han,hikaeKagi='',machi=false,mita=0,modotta=false
+ // 読めない控えは「控え無し」とみなさず、投げて止める（知らずに上書きしない）
+ function oboe(k,v){hikae=null;hikaeKagi='';const n=v.nakami?hikaeYomu(v.nakami):null;if(n){delete n.kagi;delete n.mei;delete n.hikkoshi}hikae=n;han=v.han;hikaeKagi=k}
+ async function hikaeWo(){const k=db.kagi,v=await tanomu('hikitsugi',{kagi:k});if(!k||db.kagi!==k)throw Error('');oboe(k,v);return v.mei}
+ // 預ける字。受け口は六万バイトまでなので、超える時は、預ける方の記録だけを古い方から外す（手元の分は残る）
+ function dasu(o,run){
+  const {kagi,mei,hikkoshi,keshita,...ato}=o,n={...ato,run:run?{...run,snap:undefined}:null};let s=JSON.stringify(n)
+  while(new Blob([s]).size>6e4&&n.records?.length){n.records=n.records.slice(0,-1);s=JSON.stringify(n)}
+  return s
+ }
+ // 控えに手元の分を足して預ける。控えの旅の方が新しい時・決められない時は、控えの旅を残したまま渡し、次に題を出した時に合わせる。手元の旅を預けたら true
+ async function azuke(){
+  const k=db.kagi;if(!k)throw Error('')
+  if(hikaeKagi!==k||han===undefined)await hikaeWo()
+  for(let kai=0;;kai++){
+   if(db.kagi!==k||!checkRev())throw Error('')
+   const s=hikae&&owari(hikae),sr=shirushi(hikae?.run)
+   const te=!s||dochira(db,s,true)==='a',run=te?db.run:s.run,m=shirushi(run),n=s?tasu(db,s):db
+   // 控えの旅と替わる時は、ほかの端末から見ても必ず後の時刻にする
+   const toki=te?max(db.toki||0,s&&sr!==m?(s.toki||0)+1:0):s.toki,nakami=dasu({...n,toki:toki||undefined},run)
+   hikaeYomu(nakami) // ほかの端末で読めない物は、預けない
+   // 控えにあった別の旅は、替える前に、この端末に残しておく（返事だけが届かない事もある）
+   if(te&&hikae?.run&&sr!==moto()){const q=yomu();if(nokosu(q,hikae.run,db.run,n.records))kaku(q)}
+   const v=await tanomu('hikae',{kagi:k,nakami,...han===undefined?{}:{han}});if(db.kagi!==k)return false
+   // 読んだ後に、ほかの端末が預けていた。今の控えと合わせ直して、もう一度（三度まで）
+   if(v.furui){oboe(k,v);if(kai<3)continue;throw Error('')}
+   oboe(k,{nakami,han:v.han});if(te)oboeru(m);else machi=true
+   return te
+  }
+ }
+ // 開くごとに一度と、画面を離れて一分より後に戻った時に、控えと見比べる。通信できない時・遅い時は、何もせずそのまま遊べる
+ function miru(){
+  if(mita||!db.kagi||location.protocol==='file:'&&!window.ISSEN_TAMESHI)return
+  if(document.documentElement.style.visibility==='hidden')return void setTimeout(miru,500) // 今の住所へ送っている途中
+  mita=Date.now();hikaeWo().then(mei=>{machi=!!hikae;if(machi)dai(mei);else if(omoi(db))azukeru()}).catch(()=>{})
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mita&&Date.now()-mita>6e4){mita=0;modotta=true;dai()}})
+ // 合わせるのは、題の一番上の画面が出ている時だけ。遊んでいる間に届いた分は、次に題へ戻った時に合わせる
+ function dai(mei){
+  if(state!=='title'||p||paused||stale||!$('#menu'))return
+  if(modotta){modotta=false;miru()}
+  if(!machi||!hikae||hikaeKagi!==db.kagi)return
+  machi=false
+  const n=hikae,mae=shirushi(db.run)+db.run?.days,f=ukeru(n,{hikae:true,ato:mei?{mei}:{}})
+  if(stale)return
+  // 答えるまでは印を残さない（控えの旅を、答えないまま替えてしまわない。次に開いた時にまた聞く）
+  const sumi=()=>oboeru(shirushi(n.run));if(f)return f(sumi)
+  sumi()
+  if(mae!==shirushi(db.run)+db.run?.days)title()
+  const naka=o=>jun({...o,opt:0,toki:0,records:(o.records||[]).map(jun).sort(),hateSumi:[...o.hateSumi||[]].sort()}) // 設定は端末ごとの物。並びの違いも見ない
+  // 預け直すのは、控えに足す物がある時だけ。難易度など、端末ごとに違ってよい物で、二台が交互に書き替え続けないように
+  const q=tasu(n,db),run=db.run&&shirushi(db.run)===shirushi(n.run)&&!susumi(db.run,n.run)?n.run:db.run
+  if(naka({...JSON.parse(dasu(q,run)),hateNokori:0})!==naka({...n,hateNokori:0}))azukeru()
+ }
+ return {ukeru,doko,hoka,shimau,betsuHito,wasureru,todoku,todokuKaku,motoAri,motoKae,totteoku,omoi,azuke,miru,dai}
+})()
 // 居合の対戦。にらみ合い、「一閃」が出たら触る。秒数は端末で測り、受け口で比べる。先に二本。
 let taiMei=null
 const Taisen=(()=>{
 let ws=null,me=null,aite=null,shu='',mode='dan',ten=[0,0],n=0,kake=[0,0],kekka=null,matome=null,imaKita=false,imaAt=0,sawatta=false,myMs=0,yoi=false,shoubu=false,tsunagi=0,tsugiAt=0,shirase='',backAt=-9,kiita=0,modoruSaki=null
 const okuru=m=>{try{if(ws?.readyState===1)ws.send(JSON.stringify(m))}catch{}}
+// 斬る光と音は、選んだ剣や服で変えない。だれが打っても同じ（剣の形だけは姿のまま。weapon() が見る）
 function junbi(){
- const k=sugataKind(me),i=Forge.sugataKen(k)
- taiMei=k;spot=[...chapters[12]];spot[6]=i==='broom'?6:max(0,['bokutou','sw2','sw3','sw4','sw5','sw6'].indexOf(i));spot[1]='yard'
+ taiMei=sugataKind(me);spot=[...chapters[12]];spot[6]=1;spot[1]='yard'
  enc=['','','',aite?.name||'',aite?sugataKind(aite):'senpai',1,'','','','','','']
 }
 function tojiru(){
@@ -8230,11 +8528,12 @@ const Miseru=(()=>{
   tabi:r=>botan({ue:modeText(r.mode)+(r.nan===undefined?'':AI()+L(nanido[r.nan].na)),dai:L`${r.days} 日で皆伝`,bun:L`${L(r.mode==='hon'?'源蔵の旅':'達人の道')+(r.nan===undefined?'':EN?' ('+L(nanido[r.nan].na)+')':'（'+nanido[r.nan].na+'）')}を${r.days}日で歩ききった。一太刀の合計は${sum(r)}秒。`}),
   taisen:m=>botan({ue:L`居合の対戦　${m.ten[0]} － ${m.ten[1]}`,dai:m.mode==='dan'?L`${L(m.danAto)}　勝ち`:L('勝ち'),bun:L('居合の対戦で勝った。')+(m.mode==='dan'?L`いま${L(m.danAto)}。`:'')+L('次の相手、待ってます。')})}
 })()
-
-// 住所の引っ越し。前の住所の頁（koukai.mjs が作る）が、旅の記録を住所の # の後ろに付けて送ってくる。# の後ろは通信に乗らない。
-// この端末にもう旅がある時は、前の住所から来た人にだけ、どちらを残すか聞く。一度決めたら、前の住所の旅がその後に進むまで聞かない（db.hikkoshi に、決めた時の前の旅の印を残す）。人から渡されたリンクで中身を入れ替えられないよう、どこから来たかと形を確かめる。
+// どの住所から開いても、同じ旅を続けられるようにする。記録の家は今の住所（K.sumai）の中。
+// 前の住所の頁（okuru.mjs の台本）が、旅の記録を住所の # の後ろに付けて送ってくる（渡す物が無い時は kara）。# の後ろは通信に乗らない。受け取ったら、この端末の旅に合わせる（73_awase.js）。
+// 今の住所をじかに開いた時は、頁の頭の台本（okuru.mjs の yoru）が、ゲームの立ち上がる前に、一度だけ前の住所へ寄って持ち帰る。行く前に合い札を決めて MAWARI に残し、同じ札で戻った時は、自分で取りに行った物と分かる。
+// 前の住所と独壇場の頁から来た物は聞かずに合わせ、どこから来たか分からない物は本人に聞き、よその頁から来た物は捨てる。人から渡されたリンクで中身を入れ替えられないよう、形も確かめる。
 const Hikkoshi=(()=>{
- const MAE='https://madbrolabs.github.io/'
+ const MAE='https://madbrolabs.github.io/',MAE_NE=MAE+'issen-genzo/',DOKU='https://dokudan.kailab.co.jp/',MAWARI=K.key+'.mawari'
  const kaku=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
  const yomu=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))
  const kazu=v=>Number.isFinite(v)?v:null,ji=(v,n)=>typeof v==='string'?v.slice(0,n):''
@@ -8244,45 +8543,50 @@ const Hikkoshi=(()=>{
   const t=Array.isArray(m.tsugi)&&/^[初一二三四五六七八九十]{1,2}[級段]$/.test(m.tsugi[0])&&kazu(m.tsugi[1])!==null?[m.tsugi[0],m.tsugi[1]]:null
   return {id:/^[0-9a-f]{12}$/.test(m.id)?m.id:'',name:ji(m.name,16),koto:ji(m.koto,20),sugata:m.sugata,dan:m.dan,ten:kazu(m.ten)??1000,kachi:kazu(m.kachi)??0,make:kazu(m.make)??0,heikin:kazu(m.heikin),saisoku:kazu(m.saisoku),hate:kazu(m.hate)??0,fuse:kazu(m.fuse)??0,tsugi:t}
  }
- const aru=()=>!!(db.run||db.kagi||db.records?.length||db.unlocked||Object.keys(db.known||{}).length)
- const shirushi=d=>[d.run?.i,d.run?.days,d.run?.score,d.records?.length,d.hate].join()
- const doko=o=>Number.isInteger(o.run?.i)&&o.run.i>=0&&o.run.i<16&&Number.isFinite(o.run.days)?chapter(o.run.i)+(EN?', ':'　')+L`${o.run.days}日目`:L(o.clear===true?'一周した後':'はじめたばかり')
- // 順位に載せた旅は、どちらの旅を残しても、後で自分で外せるように残す。同じ旅が両方にある時は、載せた印のある方を残す
- const nosetaDake=rs=>(rs||[]).filter(r=>r.sent===1||r.sent===2).slice(0,20),onaji=(a,b)=>a.mode===b.mode&&a.score===b.score&&a.days===b.days
- const nokosu=(rs,no)=>[...(rs||[]).filter(v=>!no.some(r=>onaji(v,r))).slice(0,20-no.length),...no]
- function ireru(d){
-  const {kagi,mei:m,run,...ato}=d,n=hikaeYomu(JSON.stringify({...ato,run:run?{...run,snap:undefined}:null}))
-  // 果てなし斬りの自己最多と、まだ出していない記録は、多い方を残す
-  if((db.hateNokori?.nin||0)>(n.hateNokori?.nin||0))delete n.hateNokori
-  n.hate=max(db.hate||0,n.hate||0)
-  n.records=nokosu(n.records,nosetaDake(db.records))
-  p=null;practice=false;Object.assign(db,n,{opt:{...db.opt,...n.opt},hikkoshi:shirushi(d)});if(!db.run)delete db.run
-  if(/^[0-9a-zA-Z]{16}$/.test(kagi)&&mei(m)){db.kagi=kagi;db.mei=mei(m)}
-  opt=db.opt;save(true)
- }
- // 今の旅を残す時：前の旅からは、順位に載せた旅と、多い方の果てなし斬りの自己最多だけをもらう
- function ireru2(d){
-  const n=hikaeYomu(JSON.stringify({hate:d.hate,records:d.records})),ima=nosetaDake(db.records)
-  db.records=nokosu(db.records,[...ima,...nosetaDake(n.records).filter(v=>!ima.some(r=>onaji(v,r)))].slice(0,20));if(n.hate>(db.hate||0))db.hate=n.hate
- }
- // 読めない旅は前の住所に残っているので、そこで続ける道を出す（?koko を付けると送られない）
- const yomenai=()=>nav(paper('旅の続き','<p>前のアドレスの旅を読めませんでした。旅は前のアドレスに残っています。</p>',true),[['前のアドレスで続ける',()=>{location.href=MAE+'issen-genzo/'+(EN?'en/':'')+'?koko'},'main'],['題へ戻る',title]])
- const uke=(f,d)=>{try{f(d)}catch{return yomenai()}title()}
- // 題を出す前に一度だけ呼ぶ
- function uketoru(){
-  const k=/[#&]tabi=([\w-]+)/.exec(location.hash)
-  if(k||/[#&]go=/.test(location.hash))try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
-  if(!k)return
-  let d;try{d=yomu(k[1]);if(!d||typeof d!=='object'||Array.isArray(d))return}catch{return}
-  const saki=document.referrer
-  if(aru()){
-   if(!saki.startsWith(MAE)||db.hikkoshi===shirushi(d))return
-   return ()=>nav(paper('旅が二つあります','<p>'+L`前のアドレスの旅：${doko(d)}`+'<br>'+L`今のアドレスの旅：${doko(db)}`+'</p><p>'+L('残せるのは片方だけです。選ばなかった旅は、旅の記録・判・相手帖も一緒に、もう戻せません。')+(d.kagi&&d.kagi!==db.kagi?L('名札と段位も、残す方の物になります。'):'')+'</p>',true),[['前のアドレスの旅を残す',()=>uke(ireru,d)],['今のアドレスの旅を残す',()=>{try{ireru2(d)}catch{}db.hikkoshi=shirushi(d);save();title()}]])
+ // 一度合わせた旅は、向こうでその後に進むまで、もう見ない（db.hikkoshi に、合わせた時の印を五つまで残す）
+ const shirushi=d=>[d.run?.i,d.run?.days,d.run?.score,d.records?.length,d.hate].join(),mita=()=>[].concat(db.hikkoshi||[])
+ // 合言葉でほかの名札に替えている間に届いた、今の名札と違う人の旅。混ぜずに取っておき、本人に知らせる。k＝合わせる名札の合言葉（'' は名札の無い元の旅）
+ function totteoku([k,m],d){
+  const l=Awase.todoku(),s=shirushi(d);if(l.some(v=>v[0]===k&&!v[2]&&shirushi(v[1])===s))return
+  if(d.run)delete d.run.snap;try{const t=l.filter(v=>!v[2]);Awase.todokuKaku([[k,d],...l.filter(v=>v[2]||t.indexOf(v)<3)])}catch{return}
+  return ()=>{
+   const a=paper('旅の続き','<p>'+(k?L`前のアドレスの名札：${esc(naL(m))}`:L`前のアドレスの旅：${Awase.doko(d)}`)+'<br>'+(db.mei?L`今のアドレスの名札：${esc(naL(db.mei))}`:L`今のアドレスの旅：${Awase.doko(db)}`)+'</p><p>'+L('混ざらないように、前のアドレスの旅は別に取ってあります。「設定」の「別の端末へ引き継ぐ」から、いつでも替えられます。')+'</p><p id="msg"></p>',true),b=a.querySelector('#msg');let ima=false
+   nav(a,[[k?'前のアドレスの名札を使う':'前のアドレスの旅を続ける',async()=>{if(ima)return;ima=true;b.textContent=L('読んでいます…');try{await irekaeru(k,a)}catch(e){b.textContent=L(e.message);ima=false}}],['今のアドレスの名札を使う',title]])
   }
-  if(saki.startsWith(MAE)){try{ireru(d)}catch{return yomenai}return}
+ }
+ // 取っておいた物のうち、今の名札の人の分を合わせる。前の住所から届いた物は一つずつ（残りは次に開いた時）
+ function modosu(){
+  const k=db.kagi||'',l=Awase.todoku(),ima=l.filter(v=>v[0]===k),i=ima.findIndex(v=>!v[2]);if(!ima.length)return
+  let q
+  for(const [,d,jibun] of ima)if(jibun)try{q=Awase.ukeru(hikaeYomu(JSON.stringify(db.run?{...d,run:null}:d)))||q}catch{} // 途中の旅は、替える時に残しへ入れてある
+  if(i>=0)try{q=ireru(ima[i][1])||q}catch{}
+  if(storageOK)Awase.todokuKaku(l.filter(v=>v[0]!==k||!v[2]&&v!==ima[i])) // 合わせた分が書けたのを見てから外す
+  return q
+ }
+ // 形を確かめてから合わせる。読めない物なら投げる。聞く事が残れば、その紙を出す手を返す
+ function ireru(d){
+  const {kagi,mei:m,run,hikkoshi,...ato}=d,n=hikaeYomu(JSON.stringify({...ato,run:run?{...run,snap:undefined}:null})),f=/^[0-9a-zA-Z]{16}$/.test(kagi)&&mei(m),c=f&&!db.keshita?.includes(f.id),s=shirushi(d),hito=Awase.betsuHito(c?[kagi,f]:null)
+  if(hito)return totteoku(hito,d)
+  return Awase.ukeru(n,{fuda:c?[kagi,f]:null,ato:{hikkoshi:[s,...mita().filter(v=>v!==s)].slice(0,5)}})
+ }
+ // 読めない旅は元の住所に残っているので、そこで続ける道を出す（?koko を付けると送られない）
+ const yomenai=doko=>nav(paper('旅の続き','<p>前のアドレスの旅を読めませんでした。旅は前のアドレスに残っています。</p>',true),[doko&&['前のアドレスで続ける',()=>{location.href=doko+'?koko'},'main'],['題へ戻る',title]])
+ // 題を出す前に一度だけ呼ぶ。題を出した後にする事があれば、それを返す
+ function uketoru(){
+  const h=location.hash,k=/[#&]tabi=([\w-]+)/.exec(h),f=/[#&]mawari=(\w{16})/.exec(h),saki=document.referrer;let kaetta=false
+  if(k||/[#&](?:kara\b|go=)/.test(h))try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+  // 合い札が合った時と、前の住所から渡された時は、もう寄らない
+  try{const v=localStorage.getItem(MAWARI)||'';kaetta=!!f&&/^m\d-\w{16}$/.test(v)&&v.slice(3)===f[1];if(kaetta||saki.startsWith(MAE)&&(k||/[#&]kara\b/.test(h)))localStorage.setItem(MAWARI,'1')}catch{}
+  if(!k)return modosu()
+  let d;try{d=yomu(k[1]);if(!d||typeof d!=='object'||Array.isArray(d))return}catch{return}
+  if(mita().includes(shirushi(d)))return
+  const doku=!kaetta&&saki.startsWith(DOKU)
+  if(kaetta||doku||saki.startsWith(MAE)){
+   try{return ireru(d)}catch{return ()=>yomenai(doku?DOKU+'game/issen/'+(EN?'en':''):MAE_NE+(EN?'en/':''))}
+  }
   if(saki)return
   // どこから来たかを教えない端末では、本人に聞く
-  return ()=>nav(paper('旅の続き','<p>前のアドレスの旅の続きが届いています。この端末で続けますか。</p>',true),[['続きから遊ぶ',()=>uke(ireru,d),'main'],['受け取らない',title]])
+  return ()=>nav(paper('旅の続き','<p>'+L('前のアドレスの旅の続きが届いています。この端末で続けますか。')+'</p><p>'+L`前のアドレスの旅：${Awase.doko(d)}`+'</p><p><small>'+L('この端末の旅の記録も残ります。覚えがない時は「受け取らない」を押してください。')+'</small></p>',true),[['続きから遊ぶ',()=>{let q;try{q=ireru(d)}catch{return yomenai()}q?q():title()},'main'],['受け取らない',title]])
  }
  return {kaku,yomu,uketoru}
 })()
@@ -8489,8 +8793,8 @@ function apprentice(){
 
 
 function complete(){
- let r={mode:p.mode,nan:p.nanMin??2,days:p.days,times:p.times,score:p.score,cores:p.cores,nasake:yurushi()}
- db.records.unshift(r);db.records.length=min(db.records.length,20);db.clear=true;db.run=null;p=null;save();azukeru();title();Sound.fire('final');card(r)
+ let r={na:p.na,at:max(Date.now(),...db.records.map(v=>(v.at||0)+1)),mode:p.mode,nan:p.nanMin??2,days:p.days,times:p.times,score:p.score,cores:p.cores,nasake:yurushi()}
+ db.records=kirokuJun([r,...db.records]);db.clear=true;db.run=null;db.toki=Date.now();p=null;save();azukeru();title();Sound.fire('final');card(r)
 }
 const nanText=r=>r.nan===undefined?'':L(nanido[r.nan].na)+AI(),modeText=m=>L(m==='hon'?'源蔵の旅':'達人の道'),sum=r=>sec(r.times.reduce((a,b)=>a+b,0))
 function records(){if(db.clear||db.unlocked>13)Forge.yobu('genzo_houki');let a=paper('旅の記録',(!storageOK?L('この端末には保存できません。'):'')+(db.records.length?'':L('一周すると記録の札が残ります。')),true)
@@ -8510,9 +8814,9 @@ function card(r,nao,bun=''){
  const b=a.querySelector('input'),msg=b.nextElementSibling;msg.textContent=bun
  nav(a,[[nao?'この名前に替える':mita?'全国の順位を見る':'全国の順位に登録',async()=>{if(mita)return ranking(r.mode,records);if(r.times.some(v=>v<.1)){msg.textContent=L('0.1秒未満の記録は端末にのみ残ります。');return}if(!b.value.trim()){msg.textContent=L('名前を入れてください。');return}
  if(practice||!db.records.includes(r)||okuri.has(r))return
- const mae=r.sent;okuri.add(r);if(mae!==2)r.sent=1;save();msg.textContent=L('送っています…')
- try{const data=await postRank(r,b.value);if(!data.ok)throw Error();r.sent=2;save();azukeru();if(a.isConnected)card(r,false,data.rank?L`${data.rank}位です！`:L('登録しました。'))}catch(e){if(!/^(通信|うまく)/.test(e.message)){r.sent=mae;save()}msg.textContent=location.protocol==='file:'&&!window.ISSEN_TAMESHI?L('ファイルからは送れません。旅の記録は端末に残ります。'):L(e.message||'通信できません。')+(nao?'':L('記録は端末に残ります。'))}finally{okuri.delete(r)}},'main'],nao&&['やめる',()=>card(r)],!nao&&r.mode==='hon'&&['達人の道へ',()=>choose('tatsujin')],!nao&&Miseru.tabi(r)]);if(nao)return
- if(noseta().includes(r))nav(a,[mita&&['名前を直す',()=>card(r,true)],['順位から外す',async()=>{if(okuri.has(r))return;okuri.add(r);msg.textContent=L('消しています…');try{await tabiKesu([r]);if(a.isConnected)card(r,false,L('順位から外しました。'))}catch(e){msg.textContent=L(e.message)}finally{okuri.delete(r)}}]],true)
+ const mae=r.sent;okuri.add(r);if(mae!==2)noseru(r,1);save();msg.textContent=L('送っています…')
+ try{const data=await postRank(r,b.value);if(!data.ok)throw Error();noseru(r,2);save();azukeru();if(a.isConnected)card(r,false,data.rank?L`${data.rank}位です！`:L('登録しました。'))}catch(e){if(!/^(通信|うまく)/.test(e.message)){noseru(r,mae);save()}msg.textContent=location.protocol==='file:'&&!window.ISSEN_TAMESHI?L('ファイルからは送れません。旅の記録は端末に残ります。'):L(e.message||'通信できません。')+(nao?'':L('記録は端末に残ります。'))}finally{okuri.delete(r)}},'main'],nao&&['やめる',()=>card(r)],!nao&&r.mode==='hon'&&['達人の道へ',()=>choose('tatsujin')],!nao&&Miseru.tabi(r)]);if(nao)return
+ if(noseta().includes(r))nav(a,[mita&&['名前を直す',()=>card(r,true)],['順位から外す',async()=>{if(okuri.has(r))return;okuri.add(r);msg.textContent=L('消しています…');try{await tabiKesu([r]);azukeru();if(a.isConnected)card(r,false,L('順位から外しました。'))}catch(e){msg.textContent=L(e.message)}finally{okuri.delete(r)}}]],true)
  nav(a,[['旅の記録',records],['題へ戻る',title]],true)}
 async function postRank(r,name,test=false){
  if(practice)throw Error('章選び')
@@ -8523,7 +8827,13 @@ async function postRank(r,name,test=false){
 }
 
 ;['haikei/title','haikei/yard'].forEach(img)
-Promise.all([document.fonts.load('24px f'),document.fonts.load('24px h')]).then(()=>{lastView=-1}).catch(()=>{})
 new ResizeObserver(resize).observe(cv);resize()
-const todoita=Hikkoshi.uketoru();title();todoita?.();Meika.dasu();requestAnimationFrame(frame)
+// tometa＝前の住所へ移る途中で止めた時。一緒に止まった字体と紙の絵を、もう一度読みに行く
+function hajimeru(tometa){
+ if(tometa){const s=$('style');s.replaceWith(s.cloneNode(true))}
+ Promise.all([document.fonts.load('24px f'),document.fonts.load('24px h')]).then(()=>{lastView=-1}).catch(()=>{})
+ const todoita=Hikkoshi.uketoru();title();todoita?.();Meika.dasu();Awase.miru();requestAnimationFrame(frame)
+}
+// 今の住所をじかに開いた時は、前の住所へ寄るかが決まってから題を出す（okuru.mjs の yoru）
+if(window.YORU)YORU(hajimeru);else hajimeru()
 </script></html>
