@@ -2601,7 +2601,7 @@ function bodyRig(a,s){
   let goal=beastGoal(s.kind,d,a.big&&a.e.block?a.e.form:'',a.big?a.e.mato:null)
   if(!a.big)goal=lerp(goal,[.11*d,1.22,.74],.63)
   if(a.miss)goal=lerp(goal,[-.35*d,.7,.91],a.miss)
-  return lerp(hand,goal,cl(a.advance*1.44)*(1-cl(a.push+a.recoil+a.offGuard)))
+  return lerp(hand,goal,cl(a.advance*1.44)*(1-cl(a.push+a.recoil+a.offGuard+(a.osameru||0))))
  }
  function gaze(axes,eye0,span){
   const m=compose(base,axes)
@@ -3976,6 +3976,7 @@ function finale(scene){
   foe.grip=[.232,1.646-.601*ease(t*3),.533]
   foe.axis=unit([.26,.79-1.38*ease(t*3),.764])
   foe.free=false;foe.advance=ease(t*3)
+  if(enc[4]==='kasa')foe.osameru=ramp(.36,.66,t) // 斬り終えたら、舌は下へ垂らす（上げたままだと、伸びきって板に見える）
   renderActor(foe);draw();keyLight();return
  }
 }
@@ -8579,9 +8580,13 @@ const Hikkoshi=(()=>{
   try{const v=localStorage.getItem(MAWARI)||'';kaetta=!!f&&/^m\d-\w{16}$/.test(v)&&v.slice(3)===f[1];if(kaetta||saki.startsWith(MAE)&&(k||/[#&]kara\b/.test(h)))localStorage.setItem(MAWARI,'1')}catch{}
   if(!k)return modosu()
   let d;try{d=yomu(k[1]);if(!d||typeof d!=='object'||Array.isArray(d))return}catch{return}
-  if(mita().includes(shirushi(d)))return
-  const doku=!kaetta&&saki.startsWith(DOKU)
-  if(kaetta||doku||saki.startsWith(MAE)){
+  const doku=!kaetta&&saki.startsWith(DOKU),shitteru=kaetta||doku||saki.startsWith(MAE)
+  if(mita().includes(shirushi(d))){
+   // 旅は合わせ済みでも、その後に向こうで作った名札は、名札の無い人にだけ渡す（消した名札は戻さない）
+   const m=mei(d.mei);if(!shitteru||db.kagi||!d.kagi||!m||db.keshita?.includes(m.id)||Awase.motoAri())return
+   d.run=null
+  }
+  if(shitteru){
    try{return ireru(d)}catch{return ()=>yomenai(doku?DOKU+'game/issen/'+(EN?'en':''):MAE_NE+(EN?'en/':''))}
   }
   if(saki)return
